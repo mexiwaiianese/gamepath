@@ -5,8 +5,8 @@ import { liveMatchEndpoint } from '@/lib/live-report';
 import { deriveAssistEventIds, humanEventLabel } from '@/lib/rally-engine';
 import { calculatePlayerStats, calculateTeamStats } from '@/lib/volleyball';
 
-type ReportEvent = { id?: string; eventType: string; team: string; athleteId?: string | null };
-type ReportRally = { id?: string; number: number; scoreAfter: { home: number; away: number }; events: ReportEvent[] };
+type ReportEvent = { id?: string; eventType: string; team: string; athleteId?: string | null; rating?: number };
+type ReportRally = { id?: string; number: number; set?: number; scoreAfter: { home: number; away: number }; events: ReportEvent[] };
 type ReportMatch = {
   team: string;
   opponent: string;
@@ -21,7 +21,7 @@ type ReportMatch = {
   startingLineup?: Array<{ id: string; jersey: number; firstName?: string; lastName?: string }>;
   liberos?: Array<{ id: string; jersey: number; firstName?: string; lastName?: string }>;
 };
-type ShareResponse = { match: ReportMatch; roster?: Array<{ id: string; jersey: number }>; updatedAt: string; confidence?: number; confirmed?: number; accepted?: number };
+type ShareResponse = { match: ReportMatch; roster?: Array<{ id: string; jersey: number; firstName?: string; lastName?: string }>; updatedAt: string; confidence?: number; confirmed?: number; accepted?: number };
 
 type SharedMatchReportProps = {
   matchId: string;
@@ -30,7 +30,9 @@ type SharedMatchReportProps = {
 
 export default function SharedMatchReport({ matchId, token }: SharedMatchReportProps) {
   const [match, setMatch] = useState<ReportMatch | null>(null);
-  const [roster, setRoster] = useState<Array<{ id: string; jersey: number }>>([]);
+  const [statsSet, setStatsSet] = useState<number | 'all'>('all');
+  const [statsSort, setStatsSort] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'kills', direction: 'desc' });
+  const [roster, setRoster] = useState<Array<{ id: string; jersey: number; firstName?: string; lastName?: string }>>([]);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<number | null>(null);
   const [status, setStatus] = useState<'loading' | 'live' | 'offline' | 'unavailable'>('loading');
@@ -63,7 +65,56 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
   }, [matchId, token]);
 
   if (!match) {
-    return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
+    const statRallies = match.rallies.filter((rally) => statsSet === 'all' || (rally.set ?? 1) === statsSet);
+  const statEvents = statRallies.flatMap((rally) => {
+    const assists = deriveAssistEventIds(rally.events.map((event) => ({ ...event, id: event.id ?? '' })));
+    return rally.events.flatMap((event) => {
+      const item = { ...event, athleteId: event.athleteId ?? undefined };
+      return assists.has(event.id ?? '') ? [item, { ...item, eventType: 'assist' }] : [item];
+    });
+  });
+  const statPlayers = Array.from(new Map([...roster, ...reportPlayers].map((player) => [player.id, player])).values());
+  const statRows = statPlayers.map((player) => {
+    const stats = calculatePlayerStats(statEvents, player.id);
+    const own = statEvents.filter((event) => event.athleteId === player.id);
+    const count = (type: string) => own.filter((event) => event.eventType === type).length;
+    return { ...stats, id: player.id, jersey: player.jersey, name: [player.firstName, player.lastName].filter(Boolean).join(' ') || `#${player.jersey}`,
+      soloBlocks: count('solo_block'), blockAssists: count('block_assist'), blockErrors: count('block_error') };
+  });
+  const sum = (key: 'kills' | 'attackAttempts' | 'attackErrors' | 'assists' | 'digs' | 'serveAttempts' | 'aces' | 'serveErrors' | 'receptionAttempts' | 'receptionErrors') =>
+    statRows.reduce((total, row) => total + row[key], 0);
+  const attacks = sum('attackAttempts'), serves = sum('serveAttempts'), receptions = sum('receptionAttempts');
+  const statColumns = [
+    ['jersey', '#'], ['name', 'Player'], ['kills', 'K'], ['attackAttempts', 'TA'], ['attackErrors', 'AE'], ['hittingPercentage', 'HIT%'],
+    ['assists', 'AST'], ['digs', 'DIG'], ['serveAttempts', 'SA'], ['aces', 'ACE'], ['serveErrors', 'SE'], ['serveInPercentage', 'IN%'],
+    ['receptionAttempts', 'REC'], ['receptionErrors', 'RE'], ['averageReceptionRating', 'REC AVG'], ['soloBlocks', 'BS'], ['blockAssists', 'BA'], ['blockErrors', 'BE'],
+  ] as const;
+  const fmt = (key: string, value: number | string) => {
+    if (typeof value !== 'number') return value;
+    if (key === 'hittingPercentage') return value.toFixed(3);
+    if (key === 'averageReceptionRating') return value.toFixed(2);
+    if (key === 'serveInPercentage') return `${value.toFixed(1)}%`;
+    return value;
+  };
+  const sortedStats = [...statRows].sort((a, b) => {
+    const key = statsSort.key as keyof typeof a;
+    const av = a[key], bv = b[key];
+    const result = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv), undefined, { numeric: true });
+    return (statsSort.direction === 'asc' ? 1 : -1) * result || a.jersey - b.jersey;
+  });
+  const teamTotals: Record<string, string | number> = {
+    jersey: '—', name: 'TEAM TOTAL', kills: sum('kills'), attackAttempts: attacks, attackErrors: sum('attackErrors'),
+    hittingPercentage: attacks ? (sum('kills') - sum('attackErrors')) / attacks : 0,
+    assists: sum('assists'), digs: sum('digs'), serveAttempts: serves, aces: sum('aces'), serveErrors: sum('serveErrors'),
+    serveInPercentage: serves ? (serves - sum('serveErrors')) / serves * 100 : 0,
+    receptionAttempts: receptions, receptionErrors: sum('receptionErrors'),
+    averageReceptionRating: receptions ? statEvents.filter((e) => e.eventType === 'reception_attempt').reduce((s, e) => s + (e.rating ?? 0), 0) / receptions : 0,
+    soloBlocks: statEvents.filter((e) => e.eventType === 'solo_block' && e.team === 'home').length,
+    blockAssists: statEvents.filter((e) => e.eventType === 'block_assist' && e.team === 'home').length,
+    blockErrors: statEvents.filter((e) => e.eventType === 'block_error' && e.team === 'home').length,
+  };
+
+  return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
       <p className="text-xs font-bold uppercase tracking-widest text-sky-300">GamePath · Live report</p>
       <h1 className="text-xl font-semibold">{status === 'loading' ? 'Connecting to match…' : status === 'offline' ? 'Report host unavailable' : 'Match report unavailable'}</h1>
       <p className="text-sm text-slate-400">{status === 'offline' ? 'Reconnect to the team network and this page will retry automatically.' : status === 'unavailable' ? 'This link is invalid or the match has not synced to its host yet.' : 'Waiting for the host to publish this match.'}</p>
@@ -116,11 +167,40 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
     </section>
 
     <section className="border-t border-slate-800 pt-4">
-      <h2 className="mb-2 text-sm font-semibold">Players</h2>
-      <div className="space-y-1">{reportPlayers.map((athlete) => {
-        const stats = calculatePlayerStats(events, athlete.id);
-        return <p key={athlete.id} className="rounded border border-slate-800 bg-slate-950 px-2 py-1 text-sm">#{athlete.jersey} {athlete.firstName} {athlete.lastName} · K {stats.kills} · A {stats.assists} · D {stats.digs}</p>;
-      })}</div>
+      <h2 className="mb-2 text-sm font-semibold">Live player statistics</h2>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {(['all', ...Array.from(new Set([...match.rallies.map((r) => r.set ?? 1), match.set])).sort((a, b) => a - b)] as Array<number | 'all'>).map((value) =>
+          <button key={value} type="button" aria-pressed={statsSet === value} onClick={() => setStatsSet(value)}
+            className={`rounded border px-3 py-2 text-xs ${statsSet === value ? 'border-sky-400 bg-sky-950 text-sky-100' : 'border-slate-700 text-slate-300'}`}>
+            {value === 'all' ? 'Match Total' : `Set ${value}`}
+          </button>)}
+      </div>
+      <p className="mb-2 text-xs text-slate-400">Tap a heading to sort; tap again to reverse. Stats include completed rallies only.</p>
+      <div className="max-h-[60vh] overflow-auto rounded border border-slate-700" role="region" aria-label="Sortable live match statistics" tabIndex={0}>
+        <table className="w-full min-w-[1080px] border-collapse text-right text-xs tabular-nums">
+          <thead className="sticky top-0 z-10 bg-slate-900">
+            <tr>{statColumns.map(([key, label]) =>
+              <th key={key} scope="col" className={`whitespace-nowrap border-b border-slate-700 px-2 py-3 ${key === 'name' ? 'text-left' : ''}`}>
+                <button type="button" className="whitespace-nowrap hover:text-sky-300" onClick={() => setStatsSort((old) => ({
+                  key, direction: old.key === key && old.direction === 'desc' ? 'asc' : 'desc',
+                }))}>{label}{statsSort.key === key ? (statsSort.direction === 'desc' ? ' ↓' : ' ↑') : ' ↕'}</button>
+              </th>)}</tr>
+          </thead>
+          <tbody>
+            {sortedStats.map((row, i) => <tr key={row.id} className={i % 2 ? 'bg-slate-900/60' : 'bg-slate-950/60'}>
+              {statColumns.map(([key]) => <td key={key} className={`whitespace-nowrap border-b border-slate-800 px-2 py-2 ${key === 'name' ? 'text-left font-medium' : ''}`}>
+                {fmt(key, row[key as keyof typeof row] as string | number)}
+              </td>)}
+            </tr>)}
+            <tr className="sticky bottom-0 border-t-2 border-sky-600 bg-slate-800 font-bold text-sky-100">
+              {statColumns.map(([key]) => <td key={key} className={`whitespace-nowrap px-2 py-3 ${key === 'name' ? 'text-left' : ''}`}>
+                {fmt(key, teamTotals[key])}
+              </td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">K kills · TA attacks · AE attack errors · HIT% hitting percentage · AST assists · DIG digs · SA serves · SE serve errors · BS solo blocks · BA block assists · BE block errors. Scroll the table sideways on phones.</p>
     </section>
     <section className="border-t border-slate-800 pt-4">
       <h2 className="text-sm font-semibold">Insights and video evidence</h2>
