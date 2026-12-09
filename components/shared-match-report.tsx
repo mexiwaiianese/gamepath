@@ -34,8 +34,8 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
   const [statsExpanded, setStatsExpanded] = useState(true);
   const [historyExpanded, setHistoryExpanded] = useState(true);
   const [historyQuery, setHistoryQuery] = useState('');
-  const [historyPlayer, setHistoryPlayer] = useState('all');
-  const [historyStat, setHistoryStat] = useState('all');
+  const [historyPlayers, setHistoryPlayers] = useState<string[]>([]);
+  const [historyStats, setHistoryStats] = useState<string[]>([]);
   const [historySet, setHistorySet] = useState<number | 'all'>('all');
   const [statsSort, setStatsSort] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'kills', direction: 'desc' });
   const [roster, setRoster] = useState<Array<{ id: string; jersey: number; firstName?: string; lastName?: string }>>([]);
@@ -132,8 +132,8 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
   const historyTypes = Array.from(new Set(match.rallies.flatMap((r) => r.events.map((e) => e.eventType)))).sort();
   const filteredRallies = [...match.rallies].reverse().filter((rally) => {
     if (historySet !== 'all' && (rally.set ?? 1) !== historySet) return false;
-    if (historyPlayer !== 'all' && !rally.events.some((event) => event.athleteId === historyPlayer)) return false;
-    if (historyStat !== 'all' && !rally.events.some((event) => event.eventType === historyStat)) return false;
+    if (historyPlayers.length && !rally.events.some((event) => event.athleteId && historyPlayers.includes(event.athleteId))) return false;
+    if (historyStats.length && !rally.events.some((event) => historyStats.includes(event.eventType))) return false;
     const query = historyQuery.trim().toLowerCase();
     if (!query) return true;
     const text = `r${rally.number} set ${rally.set ?? 1} ${rally.scoreAfter.home}-${rally.scoreAfter.away} ${rallyLine(rally.events, statPlayers)} ${rally.events.map((event) => event.eventType.replaceAll('_', ' ')).join(' ')}`.toLowerCase();
@@ -233,20 +233,30 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
               placeholder="Rally #, score, action, jersey…" aria-label="Search rally history"
               className="mt-1 min-h-11 w-full rounded border border-slate-600 bg-slate-950 px-3 text-sm text-white" />
           </label>
-          <label className="min-w-0 text-xs text-slate-300">Player
-            <select value={historyPlayer} onChange={(e) => setHistoryPlayer(e.target.value)}
-              className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-600 bg-slate-950 px-2 text-sm text-white">
-              <option value="all">All players</option>
-              {statPlayers.map((player) => <option key={player.id} value={player.id}>#{player.jersey} {[player.firstName, player.lastName].filter(Boolean).join(' ')}</option>)}
-            </select>
-          </label>
-          <label className="min-w-0 text-xs text-slate-300">Stat / action
-            <select value={historyStat} onChange={(e) => setHistoryStat(e.target.value)}
-              className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-600 bg-slate-950 px-2 text-sm text-white">
-              <option value="all">All actions</option>
-              {historyTypes.map((type) => <option key={type} value={type}>{humanEventLabel(type)}</option>)}
-            </select>
-          </label>
+          <details className="relative min-w-0 text-xs text-slate-300">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-1 rounded border border-slate-600 bg-slate-950 px-2 text-sm text-white">
+              <span className="truncate">{historyPlayers.length ? `Players (${historyPlayers.length})` : 'All players'}</span><span aria-hidden="true">▾</span>
+            </summary>
+            <div className="absolute left-0 top-full z-30 mt-1 max-h-64 w-max min-w-full max-w-[min(85vw,320px)] overflow-y-auto rounded border border-slate-600 bg-slate-900 p-2 shadow-xl">
+              <button type="button" className="mb-2 w-full rounded border border-slate-700 px-2 py-2 text-left text-xs" onClick={() => setHistoryPlayers([])}>All players / Clear</button>
+              {statPlayers.map((player) => <label key={player.id} className="flex min-h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded px-2 hover:bg-slate-800">
+                <input type="checkbox" checked={historyPlayers.includes(player.id)} onChange={(e) => setHistoryPlayers((old) => e.target.checked ? [...old, player.id] : old.filter((id) => id !== player.id))} />
+                <span>#{player.jersey} {[player.firstName, player.lastName].filter(Boolean).join(' ')}</span>
+              </label>)}
+            </div>
+          </details>
+          <details className="relative min-w-0 text-xs text-slate-300">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-1 rounded border border-slate-600 bg-slate-950 px-2 text-sm text-white">
+              <span className="truncate">{historyStats.length ? `Actions (${historyStats.length})` : 'All actions'}</span><span aria-hidden="true">▾</span>
+            </summary>
+            <div className="absolute left-0 top-full z-30 mt-1 max-h-64 w-max min-w-full max-w-[min(85vw,320px)] overflow-y-auto rounded border border-slate-600 bg-slate-900 p-2 shadow-xl">
+              <button type="button" className="mb-2 w-full rounded border border-slate-700 px-2 py-2 text-left text-xs" onClick={() => setHistoryStats([])}>All actions / Clear</button>
+              {historyTypes.map((type) => <label key={type} className="flex min-h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded px-2 hover:bg-slate-800">
+                <input type="checkbox" checked={historyStats.includes(type)} onChange={(e) => setHistoryStats((old) => e.target.checked ? [...old, type] : old.filter((value) => value !== type))} />
+                <span>{humanEventLabel(type)}</span>
+              </label>)}
+            </div>
+          </details>
           <label className="min-w-0 text-xs text-slate-300">Set
             <select value={historySet} onChange={(e) => setHistorySet(e.target.value === 'all' ? 'all' : Number(e.target.value))}
               className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-600 bg-slate-950 px-2 text-sm text-white">
@@ -254,9 +264,10 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
               {Array.from(new Set([...match.rallies.map((r) => r.set ?? 1), match.set])).sort((a, b) => a - b).map((set) => <option key={set} value={set}>Set {set}</option>)}
             </select>
           </label>
-          <button type="button" onClick={() => { setHistoryQuery(''); setHistoryPlayer('all'); setHistoryStat('all'); setHistorySet('all'); }}
+          <button type="button" onClick={() => { setHistoryQuery(''); setHistoryPlayers([]); setHistoryStats([]); setHistorySet('all'); }}
             className="min-h-11 self-end rounded border border-slate-600 px-3 text-xs text-slate-200 hover:bg-slate-800">Clear filters</button>
         </div>
+        <p className="mt-2 text-xs text-slate-500">Select multiple players or actions to match any selected item within that filter. Different filters combine to narrow results.</p>
         {match.current.length > 0 && <p className="mt-3 break-words text-xs text-slate-300">In progress: {rallyLine(match.current, statPlayers)}</p>}
         <div className="mt-3 max-h-80 space-y-1 overflow-y-auto overscroll-contain" aria-live="polite">
           {filteredRallies.length === 0 && <p className="py-3 text-sm text-slate-400">No rallies match these filters.</p>}
