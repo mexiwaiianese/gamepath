@@ -65,7 +65,7 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
   }, [matchId, token]);
 
   if (!match) {
-  return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
+  return <main className="mx-auto min-h-screen w-full max-w-5xl min-w-0 space-y-3 overflow-x-clip px-3 py-3 text-slate-100 sm:space-y-4 sm:p-6">
       <p className="text-xs font-bold uppercase tracking-widest text-sky-300">GamePath · Live report</p>
       <h1 className="text-xl font-semibold">{status === 'loading' ? 'Connecting to match…' : status === 'offline' ? 'Report host unavailable' : 'Match report unavailable'}</h1>
       <p className="text-sm text-slate-400">{status === 'offline' ? 'Reconnect to the team network and this page will retry automatically.' : status === 'unavailable' ? 'This link is invalid or the match has not synced to its host yet.' : 'Waiting for the host to publish this match.'}</p>
@@ -136,17 +136,17 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
   };
 
   return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
-    <header className="border-b border-slate-700 pb-4">
+    <header className="min-w-0 border-b border-slate-700 pb-2 sm:pb-4">
       <p className="text-xs font-bold uppercase tracking-widest text-sky-300">GamePath · Live report</p>
-      <h1 className="mt-2 text-xl font-semibold">{match.team} vs {match.opponent}</h1>
+      <h1 className="mt-1 break-words text-base font-semibold sm:mt-2 sm:text-xl">{match.team} vs {match.opponent}</h1>
       <p className="mt-1 text-sm text-slate-400">{match.seasonName} · Set {match.set} of {match.numberOfSets} · {match.scoringType === 'rally' ? 'Rally' : 'Side-out'} scoring to {match.pointsToWin}</p>
       <p className="mt-2 text-xs text-emerald-300">{status === 'live' ? 'LIVE' : 'Reconnecting…'}{updatedAt ? ` · Updated ${new Date(updatedAt).toLocaleTimeString()}` : ''}{confidence !== null ? ` · Stat confidence ${Math.round(confidence * 100)}%` : ''}</p>
     </header>
 
-    <section className="flex items-end justify-between rounded border border-slate-700 bg-slate-900 p-4">
-      <div><p className="text-xs uppercase tracking-wider text-slate-400">{match.team}</p><strong className="text-3xl tabular-nums">{match.score.home}</strong></div>
-      <span className="pb-1 text-sm text-slate-500">SET {match.set}</span>
-      <div className="text-right"><p className="text-xs uppercase tracking-wider text-slate-400">{match.opponent}</p><strong className="text-3xl tabular-nums">{match.score.away}</strong></div>
+    <section className="sticky top-0 z-20 flex min-w-0 items-end justify-between gap-2 rounded border border-slate-700 bg-slate-900/95 p-3 shadow-lg backdrop-blur sm:p-4">
+      <div className="min-w-0 flex-1"><p className="truncate text-[10px] uppercase tracking-wider text-slate-400 sm:text-xs">{match.team}</p><strong className="text-2xl tabular-nums sm:text-3xl">{match.score.home}</strong></div>
+      <span className="shrink-0 pb-1 text-xs text-slate-400 sm:text-sm">SET {match.set}</span>
+      <div className="min-w-0 flex-1 text-right"><p className="truncate text-[10px] uppercase tracking-wider text-slate-400 sm:text-xs">{match.opponent}</p><strong className="text-2xl tabular-nums sm:text-3xl">{match.score.away}</strong></div>
     </section>
 
     <section>
@@ -159,14 +159,7 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
       </div>
     </section>
 
-    <section className="border-t border-slate-800 pt-4">
-      <h2 className="text-sm font-semibold">Rallies</h2>
-      {match.current.length > 0 && <p className="mt-2 text-sm text-slate-300">In progress: {rallyLine(match.current, roster)}</p>}
-      {match.rallies.length === 0 && match.current.length === 0 && <p className="mt-1 text-sm text-slate-400">No rallies recorded yet.</p>}
-      <div className="mt-2 space-y-1">{[...match.rallies].reverse().map((rally) => <p key={rally.id ?? rally.number} className="rounded border border-slate-800 bg-slate-950 px-2 py-1 text-sm">R{rally.number} {rally.scoreAfter.home}-{rally.scoreAfter.away} {rallyLine(rally.events, roster)}</p>)}</div>
-    </section>
-
-    <section className="border-t border-slate-800 pt-4">
+    <section className="min-w-0 border-t border-slate-800 pt-3 sm:pt-4">
       <h2 className="mb-2 text-sm font-semibold">Live player statistics</h2>
       <div className="mb-3 flex flex-wrap gap-2">
         {(['all', ...Array.from(new Set([...match.rallies.map((r) => r.set ?? 1), match.set])).sort((a, b) => a - b)] as Array<number | 'all'>).map((value) =>
@@ -176,32 +169,39 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
           </button>)}
       </div>
       <p className="mb-2 text-xs text-slate-400">Tap a heading to sort; tap again to reverse. Stats include completed rallies only.</p>
-      <div className="max-h-[60vh] overflow-auto rounded border border-slate-700" role="region" aria-label="Sortable live match statistics" tabIndex={0}>
-        <table className="w-full min-w-[1080px] border-collapse text-right text-xs tabular-nums">
+      <div className="relative w-full max-w-full overflow-x-auto overscroll-x-contain rounded border border-slate-700 [-webkit-overflow-scrolling:touch] sm:max-h-[60vh] sm:overflow-auto" role="region" aria-label="Sortable live match statistics" tabIndex={0}>
+        <table className="w-max min-w-full border-separate border-spacing-0 text-right text-xs tabular-nums">
           <thead className="sticky top-0 z-10 bg-slate-900">
             <tr>{statColumns.map(([key, label]) =>
-              <th key={key} scope="col" className={`whitespace-nowrap border-b border-slate-700 px-2 py-3 ${key === 'name' ? 'text-left' : ''}`}>
-                <button type="button" className="whitespace-nowrap hover:text-sky-300" onClick={() => setStatsSort((old) => ({
+              <th key={key} scope="col" className={`whitespace-nowrap border-b border-slate-700 px-2 py-3 ${key === 'jersey' ? 'sticky left-0 z-20 bg-slate-900' : key === 'name' ? 'sticky left-[48px] z-20 max-w-[108px] bg-slate-900 text-left sm:max-w-none' : ''}`}>
+                <button type="button" className="min-h-9 whitespace-nowrap px-1 hover:text-sky-300" onClick={() => setStatsSort((old) => ({
                   key, direction: old.key === key && old.direction === 'desc' ? 'asc' : 'desc',
                 }))}>{label}{statsSort.key === key ? (statsSort.direction === 'desc' ? ' ↓' : ' ↑') : ' ↕'}</button>
               </th>)}</tr>
           </thead>
           <tbody>
             {sortedStats.map((row, i) => <tr key={row.id} className={i % 2 ? 'bg-slate-900/60' : 'bg-slate-950/60'}>
-              {statColumns.map(([key]) => <td key={key} className={`whitespace-nowrap border-b border-slate-800 px-2 py-2 ${key === 'name' ? 'text-left font-medium' : ''}`}>
+              {statColumns.map(([key]) => <td key={key} className={`whitespace-nowrap border-b border-slate-800 px-2 py-2 ${key === 'jersey' ? `sticky left-0 z-10 min-w-[48px] ${i % 2 ? 'bg-slate-900' : 'bg-slate-950'}` : key === 'name' ? `sticky left-[48px] z-10 max-w-[108px] truncate text-left font-medium sm:max-w-none ${i % 2 ? 'bg-slate-900' : 'bg-slate-950'}` : ''}`}>
                 {fmt(key, row[key as keyof typeof row] as string | number)}
               </td>)}
             </tr>)}
             <tr className="sticky bottom-0 border-t-2 border-sky-600 bg-slate-800 font-bold text-sky-100">
-              {statColumns.map(([key]) => <td key={key} className={`whitespace-nowrap px-2 py-3 ${key === 'name' ? 'text-left' : ''}`}>
+              {statColumns.map(([key]) => <td key={key} className={`whitespace-nowrap px-2 py-3 ${key === 'jersey' ? 'sticky left-0 z-10 min-w-[48px] bg-slate-800' : key === 'name' ? 'sticky left-[48px] z-10 max-w-[108px] truncate bg-slate-800 text-left sm:max-w-none' : ''}`}>
                 {fmt(key, teamTotals[key])}
               </td>)}
             </tr>
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-500">K kills · TA attacks · AE attack errors · HIT% hitting percentage · AST assists · DIG digs · SA serves · SE serve errors · BS solo blocks · BA block assists · BE block errors. Scroll the table sideways on phones.</p>
+      <p className="mt-2 text-xs text-slate-500">K kills · TA attacks · AE attack errors · HIT% hitting percentage · AST assists · DIG digs · SA serves · SE serve errors · BS solo blocks · BA block assists · BE block errors. Swipe sideways to see additional statistics; jersey and player stay visible.</p>
     </section>
+    <section className="border-t border-slate-800 pt-4">
+      <h2 className="text-sm font-semibold">Rallies</h2>
+      {match.current.length > 0 && <p className="mt-2 text-sm text-slate-300">In progress: {rallyLine(match.current, roster)}</p>}
+      {match.rallies.length === 0 && match.current.length === 0 && <p className="mt-1 text-sm text-slate-400">No rallies recorded yet.</p>}
+      <div className="mt-2 max-h-56 space-y-1 overflow-y-auto overscroll-contain sm:max-h-80">{[...match.rallies].reverse().map((rally) => <p key={rally.id ?? rally.number} className="break-words rounded border border-slate-800 bg-slate-950 px-2 py-2 text-xs leading-relaxed sm:text-sm">R{rally.number} {rally.scoreAfter.home}-{rally.scoreAfter.away} {rallyLine(rally.events, roster)}</p>)}</div>
+    </section>
+
     <section className="border-t border-slate-800 pt-4">
       <h2 className="text-sm font-semibold">Insights and video evidence</h2>
       <p className="mt-1 text-sm text-slate-400">Automated recommendations and linked video snippets are not connected yet. This report currently shows live score and recorded team stats only.</p>
