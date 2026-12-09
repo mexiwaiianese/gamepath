@@ -20,7 +20,7 @@ type View = 'match' | 'roster';
 type CourtOrientation = 'bottom' | 'top' | 'left' | 'right';
 type Event = { id: string; eventType: string; athleteId: string | null; team: TeamSide };
 type Score = { home: number; away: number };
-type Rally = { id: string; number: number; scoreBefore: Score; scoreAfter: Score; winner: TeamSide; events: Event[]; flagged?: boolean };
+type Rally = { id: string; number: number; set?: number; scoreBefore: Score; scoreAfter: Score; winner: TeamSide; events: Event[]; flagged?: boolean };
 type Match = { id: string; team: string; opponent: string; seasonId: string; seasonName: string; numberOfSets: number; scoringType: 'rally' | 'side-out'; pointsToWin: number; startingLineup: Athlete[]; liberos: Athlete[]; cameras: MatchCamera[]; shareToken?: string; set: number; score: Score; serving: TeamSide; serverId: string | null; lineup: string[]; visualLineup: string[]; current: Event[]; rallies: Rally[] };
 const editableEventTypes = ['serve_attempt', 'ace', 'serve_error', 'reception_attempt', 'reception_error', 'dig', 'pass', 'set', 'setting_error', 'attack_attempt', 'kill', 'attack_error', 'attack_in_play', 'attack_blocked', 'solo_block', 'block_assist', 'block_error', 'joust', 'point_for', 'point_against', 'substitution'];
 
@@ -96,6 +96,7 @@ export default function Home() {
   const [editingRallyId, setEditingRallyId] = useState<string | null>(null);
   const [editedEvents, setEditedEvents] = useState<Event[]>([]);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [statSet, setStatSet] = useState<number | 'all'>('all');
   const [statSort, setStatSort] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'kills', direction: 'desc' });
   const [courtDisplay, setCourtDisplay] = useState<'static' | 'rotate'>('static');
   const [courtOrientation, setCourtOrientation] = useState<CourtOrientation>('bottom');
@@ -337,7 +338,7 @@ export default function Home() {
   const guidance = nextActionGuidance(match.current, match.serving, jerseyFor(activeServerId) ?? null, !!pendingServerId);
   const liveNotation = `R${match.rallies.length + 1} ${match.score.home}-${match.score.away} ${compact(match.current, jerseyFor)}`;
   const historyRallies = [...match.rallies].reverse().filter((rally) => historyFilter === 'all' || rally.flagged);
-  const matchStatEvents = match.rallies.flatMap((rally) => {
+  const matchStatEvents = match.rallies.filter((rally) => statSet === 'all' || (rally.set ?? 1) === statSet).flatMap((rally) => {
     const assistIds = deriveAssistEventIds(rally.events);
     return rally.events.flatMap((event) => {
       const statEvent = { ...event, athleteId: event.athleteId ?? undefined };
@@ -362,7 +363,7 @@ export default function Home() {
       const scoreAfter = { home: pointWinner === 'home' ? scoreBefore.home + 1 : scoreBefore.home, away: pointWinner === 'away' ? scoreBefore.away + 1 : scoreBefore.away };
       const events = [...previous.current, ...additionalEvents, { id: makeId('event'), eventType, athleteId, team: winner }];
       const serve = resolveServeStateAfterPoint({ servingTeam: previous.serving, lineup: previous.lineup, currentServerId: previous.serverId }, winner);
-      return { ...previous, score: scoreAfter, serving: serve.servingTeam, serverId: serve.currentServerId, lineup: serve.lineup, current: [], rallies: [...previous.rallies, { id: makeId('rally'), number: previous.rallies.length + 1, scoreBefore, scoreAfter, winner, events }] };
+      return { ...previous, score: scoreAfter, serving: serve.servingTeam, serverId: serve.currentServerId, lineup: serve.lineup, current: [], rallies: [...previous.rallies, { id: makeId('rally'), number: previous.rallies.length + 1, set: previous.set, scoreBefore, scoreAfter, winner, events }] };
     });
     setPendingServerId(null); setOverride(null); setBlockers([]); setSubIn(null); setSelectingSubOut(false);
   };
@@ -535,7 +536,17 @@ export default function Home() {
       <p className="mt-2 text-xs text-slate-500">Two keepers recording the same touch confirm it. A difference keeps the master label as accepted, weighted by that keeper's past accuracy. Other keepers' extra touches stay here until the master records that rally.</p>
       {device?.role === 'stat' && <button type="button" onClick={() => { const next = { ...device, master: true }; saveDevice(next); setDevice(next); }} className="mt-3 rounded border border-sky-700 px-2 py-1 text-xs text-sky-200">{device.master ? 'This device is the master record' : 'Make this device the master'}</button>}
     </div>
-    <p className="mb-2 text-xs text-slate-400">Tap any column heading to sort. Tap again to reverse the order. Statistics reflect completed rallies.</p>
+    <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+      <span className="font-semibold text-slate-300">Show:</span>
+      {(['all', ...Array.from(new Set([...match.rallies.map((r) => r.set ?? 1), match.set])).sort((a, b) => a - b)] as Array<number | 'all'>).map((setValue) => (
+        <button key={setValue} type="button" onClick={() => setStatSet(setValue)}
+          aria-pressed={statSet === setValue}
+          className={`rounded border px-3 py-2 ${statSet === setValue ? 'border-sky-400 bg-sky-950 text-sky-100' : 'border-slate-700 text-slate-300'}`}>
+          {setValue === 'all' ? 'Match Total' : `Set ${setValue}`}
+        </button>
+      ))}
+    </div>
+    <p className="mb-2 text-xs text-slate-400">Tap any column heading to sort. Tap again to reverse the order. Statistics reflect completed rallies in the selected set(s). Legacy rallies without a set number are assigned to Set 1.</p>
     <div className="max-h-[65vh] overflow-auto rounded border border-slate-700" role="region" aria-label="Sortable match player statistics" tabIndex={0}>
       <table className="w-full min-w-[1080px] border-collapse text-right text-xs tabular-nums">
         <thead className="sticky top-0 z-10 bg-slate-900 text-slate-200"><tr>
@@ -568,6 +579,22 @@ export default function Home() {
             <td className="px-2 py-2">{row.receptionAttempts}</td><td className="px-2 py-2">{row.receptionErrors}</td><td className="px-2 py-2">{row.averageReceptionRating.toFixed(2)}</td>
             <td className="px-2 py-2">{row.soloBlocks}</td><td className="px-2 py-2">{row.blockAssists}</td><td className="px-2 py-2">{row.blockErrors}</td>
           </tr>)}
+          {(() => {
+            const totals = roster.map((a) => calculatePlayerStats(matchStatEvents, a.id));
+            const sum = (key: 'kills' | 'attackAttempts' | 'attackErrors' | 'assists' | 'digs' | 'serveAttempts' | 'aces' | 'serveErrors' | 'receptionAttempts' | 'receptionErrors') => totals.reduce((acc, s) => acc + s[key], 0);
+            const ownEvents = matchStatEvents.filter((e) => e.team === 'home');
+            const count = (type: string) => ownEvents.filter((e) => e.eventType === type).length;
+            const attacks = sum('attackAttempts'), serves = sum('serveAttempts'), receptions = sum('receptionAttempts');
+            const ratingSum = ownEvents.filter((e) => e.eventType === 'reception_attempt').reduce((acc, e) => acc + (('rating' in e && typeof e.rating === 'number') ? e.rating : 0), 0);
+            return <tr className="sticky bottom-0 border-t-2 border-sky-600 bg-slate-800 font-bold text-sky-100">
+              <td className="px-2 py-3">—</td><td className="whitespace-nowrap px-2 py-3 text-left">TEAM TOTAL</td>
+              <td>{sum('kills')}</td><td>{attacks}</td><td>{sum('attackErrors')}</td><td>{attacks ? ((sum('kills') - sum('attackErrors')) / attacks).toFixed(3) : '0.000'}</td>
+              <td>{sum('assists')}</td><td>{sum('digs')}</td><td>{serves}</td><td>{sum('aces')}</td><td>{sum('serveErrors')}</td>
+              <td>{serves ? ((serves - sum('serveErrors')) / serves * 100).toFixed(1) : '0.0'}%</td>
+              <td>{receptions}</td><td>{sum('receptionErrors')}</td><td>{receptions ? (ratingSum / receptions).toFixed(2) : '0.00'}</td>
+              <td>{count('solo_block')}</td><td>{count('block_assist')}</td><td>{count('block_error')}</td>
+            </tr>;
+          })()}
         </tbody>
       </table>
     </div>
