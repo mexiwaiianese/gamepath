@@ -77,6 +77,12 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
     athleteId: event.athleteId ?? undefined,
   }));
   const stats = calculateTeamStats(events);
+  // A libero can also appear in the starting lineup; render each athlete once.
+  const reportPlayers = Array.from(
+    new Map(
+      [...(match.startingLineup ?? []), ...(match.liberos ?? [])].map((athlete) => [athlete.id, athlete] as const),
+    ).values(),
+  );
 
   return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
     <header className="border-b border-slate-700 pb-4">
@@ -111,7 +117,7 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
 
     <section className="border-t border-slate-800 pt-4">
       <h2 className="mb-2 text-sm font-semibold">Players</h2>
-      <div className="space-y-1">{[...(match.startingLineup ?? []), ...(match.liberos ?? [])].map((athlete) => {
+      <div className="space-y-1">{reportPlayers.map((athlete) => {
         const stats = calculatePlayerStats(events, athlete.id);
         return <p key={athlete.id} className="rounded border border-slate-800 bg-slate-950 px-2 py-1 text-sm">#{athlete.jersey} {athlete.firstName} {athlete.lastName} · K {stats.kills} · A {stats.assists} · D {stats.digs}</p>;
       })}</div>
