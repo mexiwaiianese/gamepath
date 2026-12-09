@@ -178,6 +178,16 @@ export default function Home() {
     setDevice(session);
   }, [storageReady, deviceReady, choosingMode, joinTarget, match.shareToken, match.id, device]);
   useEffect(() => {
+    if (!storageReady || !deviceReady || choosingMode || joinTarget || !match.shareToken) return;
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return;
+    if (device?.joined || (device && device.role !== 'stat')) return;
+    if (device?.matchId === match.id && device.token === match.shareToken) return;
+    const next: DeviceSession = { id: device?.id ?? createDeviceId(), role: 'stat', label: device?.label ?? 'Scorer',
+      matchId: match.id, token: match.shareToken, master: true, joined: false };
+    saveDevice(next);
+    setDevice(next);
+  }, [storageReady, deviceReady, choosingMode, joinTarget, match.id, match.shareToken, device]);
+  useEffect(() => {
     if (!device) return;
     void fetch(liveDeviceEndpoint(), {
       method: 'POST',
@@ -437,6 +447,13 @@ export default function Home() {
     const nextMatch: Match = { id: makeId('match'), team: team.schoolName, opponent: setup.opponent, seasonId: selectedSeason.id, seasonName: selectedSeason.name, numberOfSets: setup.numberOfSets, scoringType: setup.scoringType, pointsToWin: setup.pointsToWin, startingLineup, liberos: startingLiberos, cameras: setup.cameras.map((camera) => ({ ...camera })), shareToken: makeShareToken(), set: 1, score: { home: 0, away: 0 }, serving: 'home', serverId: lineup[0] ?? null, lineup, visualLineup: lineup, current: [], rallies: [] };
     void resolveShareOrigin(window.location).then(setShareOrigin);
     setShareSyncStatus({ matchId: nextMatch.id, status: 'pending' });
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      const nextDevice: DeviceSession = { id: device?.id ?? createDeviceId(), role: 'stat', label: 'Scorer',
+        matchId: nextMatch.id, token: nextMatch.shareToken!, master: true, joined: false };
+      saveDevice(nextDevice);
+      setDevice(nextDevice);
+      setStatReport(null);
+    }
     setMatch(nextMatch);
     setShareDialogOpen(true);
     setNewMatchOpen(false);
