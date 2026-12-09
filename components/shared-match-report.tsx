@@ -151,7 +151,7 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
     blockErrors: statEvents.filter((e) => e.eventType === 'block_error' && e.team === 'home').length,
   };
 
-  return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
+  return <main className="mx-auto box-border min-h-screen w-full max-w-5xl min-w-0 space-y-3 overflow-x-clip px-3 py-3 text-slate-100 sm:space-y-4 sm:p-6">
     <header className="min-w-0 border-b border-slate-700 pb-2 sm:pb-4">
       <p className="text-xs font-bold uppercase tracking-widest text-sky-300">GamePath · Live report</p>
       <h1 className="mt-1 break-words text-base font-semibold sm:mt-2 sm:text-xl">{match.team} vs {match.opponent}</h1>
@@ -167,7 +167,7 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
 
     <section>
       <h2 className="mb-2 text-sm font-semibold">Team stats</h2>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4">
         <Metric label="Aces" value={stats.aces} />
         <Metric label="Digs" value={stats.digs} />
         <Metric label="Reception errors" value={stats.receptionErrors} />
@@ -188,8 +188,8 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
             {value === 'all' ? 'Match Total' : `Set ${value}`}
           </button>)}
       </div>
-      <p className="mb-2 text-xs text-slate-400">Tap a heading to sort; tap again to reverse. Stats include completed rallies only.</p>
-      <div className="relative w-full max-w-full overflow-x-auto overscroll-x-contain rounded border border-slate-700 [-webkit-overflow-scrolling:touch] sm:max-h-[60vh] sm:overflow-auto" role="region" aria-label="Sortable live match statistics" tabIndex={0}>
+      <p className="mb-2 max-w-full break-words text-xs text-slate-400">Tap a heading to sort; tap again to reverse. Swipe the table sideways for more columns.</p>
+      <div className="relative block min-w-0 w-full max-w-full overflow-x-auto overflow-y-hidden overscroll-x-contain rounded border border-slate-700 [touch-action:pan-x_pan-y] [-webkit-overflow-scrolling:touch] sm:max-h-[60vh]" role="region" aria-label="Sortable live match statistics" tabIndex={0}>
         <table className="w-max min-w-full border-separate border-spacing-0 text-right text-xs tabular-nums">
           <thead className="sticky top-0 z-10 bg-slate-900">
             <tr>{statColumns.map(([key, label]) =>
@@ -213,7 +213,7 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-500">K kills · TA attacks · AE attack errors · HIT% hitting percentage · AST assists · DIG digs · SA serves · SE serve errors · BS solo blocks · BA block assists · BE block errors. Swipe sideways to see additional statistics; jersey and player stay visible.</p>
+      <p className="mt-2 max-w-full break-words text-xs text-slate-500">K kills · TA attacks · AE attack errors · HIT% hitting percentage · AST assists · DIG digs · SA serves · SE serve errors · BS solo blocks · BA block assists · BE block errors. Swipe sideways to see additional statistics; jersey and player stay visible.</p>
       </>}
     </section>
     <section className="border-t border-slate-800 pt-4">
