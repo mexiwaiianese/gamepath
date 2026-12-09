@@ -35,6 +35,7 @@ export function nextInferredEventType(events: ReadonlyArray<RallyEventLike>, ser
 		case 'dig':
 		case 'pass': return 'set';
 		case 'set': return 'attack_attempt';
+		case 'attack_blocked': return 'set';
 		default: return 'dig';
 	}
 }
