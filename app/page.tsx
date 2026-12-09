@@ -382,7 +382,7 @@ export default function Home() {
     if (name === 'ace' && last?.eventType === 'serve_attempt') return endRally('ace', last.athleteId, 'home');
     if (name === 'kill' && last?.eventType === 'attack_attempt') return endRally('kill', last.athleteId, 'home');
     if (name === 'dug' && last?.eventType === 'attack_attempt') { addEvent('attack_in_play', last.athleteId ?? null); setOverride(null); return; }
-    if (name === 'blocked' && last?.eventType === 'attack_attempt') return endRally('attack_blocked', last.athleteId, 'away');
+    if (name === 'blocked' && last?.eventType === 'attack_attempt') { addEvent('attack_blocked', last.athleteId ?? null); setOverride(null); return; }
     if (name === 'error') { const type = override === 'block' ? 'block_error' : last?.eventType === 'serve_attempt' ? 'serve_error' : last?.eventType === 'reception_attempt' ? 'reception_error' : last?.eventType === 'set' ? 'setting_error' : 'attack_error'; return endRally(type, blockers[0] ?? last?.athleteId ?? null, 'away'); }
     if (name === 'point-for') {
       if (override === 'block' && blockers.length) {
