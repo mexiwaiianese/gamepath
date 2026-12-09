@@ -31,6 +31,12 @@ type SharedMatchReportProps = {
 export default function SharedMatchReport({ matchId, token }: SharedMatchReportProps) {
   const [match, setMatch] = useState<ReportMatch | null>(null);
   const [statsSet, setStatsSet] = useState<number | 'all'>('all');
+  const [statsExpanded, setStatsExpanded] = useState(true);
+  const [historyExpanded, setHistoryExpanded] = useState(true);
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [historyPlayer, setHistoryPlayer] = useState('all');
+  const [historyStat, setHistoryStat] = useState('all');
+  const [historySet, setHistorySet] = useState<number | 'all'>('all');
   const [statsSort, setStatsSort] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'kills', direction: 'desc' });
   const [roster, setRoster] = useState<Array<{ id: string; jersey: number; firstName?: string; lastName?: string }>>([]);
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
@@ -123,6 +129,16 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
     const result = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv), undefined, { numeric: true });
     return (statsSort.direction === 'asc' ? 1 : -1) * result || a.jersey - b.jersey;
   });
+  const historyTypes = Array.from(new Set(match.rallies.flatMap((r) => r.events.map((e) => e.eventType)))).sort();
+  const filteredRallies = [...match.rallies].reverse().filter((rally) => {
+    if (historySet !== 'all' && (rally.set ?? 1) !== historySet) return false;
+    if (historyPlayer !== 'all' && !rally.events.some((event) => event.athleteId === historyPlayer)) return false;
+    if (historyStat !== 'all' && !rally.events.some((event) => event.eventType === historyStat)) return false;
+    const query = historyQuery.trim().toLowerCase();
+    if (!query) return true;
+    const text = `r${rally.number} set ${rally.set ?? 1} ${rally.scoreAfter.home}-${rally.scoreAfter.away} ${rallyLine(rally.events, statPlayers)} ${rally.events.map((event) => event.eventType.replaceAll('_', ' ')).join(' ')}`.toLowerCase();
+    return text.includes(query);
+  });
   const teamTotals: Record<string, string | number> = {
     jersey: '—', name: 'TEAM TOTAL', kills: sum('kills'), attackAttempts: attacks, attackErrors: sum('attackErrors'),
     hittingPercentage: attacks ? (sum('kills') - sum('attackErrors')) / attacks : 0,
@@ -160,7 +176,11 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
     </section>
 
     <section className="min-w-0 border-t border-slate-800 pt-3 sm:pt-4">
-      <h2 className="mb-2 text-sm font-semibold">Live player statistics</h2>
+      <button type="button" aria-expanded={statsExpanded} onClick={() => setStatsExpanded((value) => !value)}
+        className="flex min-h-11 w-full items-center justify-between rounded px-1 text-left text-sm font-semibold hover:bg-slate-900">
+        <span>Live player statistics</span><span className="text-xs text-sky-300">{statsExpanded ? 'Hide stats ▲' : 'Show stats ▼'}</span>
+      </button>
+      {statsExpanded && <>
       <div className="mb-3 flex flex-wrap gap-2">
         {(['all', ...Array.from(new Set([...match.rallies.map((r) => r.set ?? 1), match.set])).sort((a, b) => a - b)] as Array<number | 'all'>).map((value) =>
           <button key={value} type="button" aria-pressed={statsSet === value} onClick={() => setStatsSet(value)}
@@ -194,17 +214,59 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
         </table>
       </div>
       <p className="mt-2 text-xs text-slate-500">K kills · TA attacks · AE attack errors · HIT% hitting percentage · AST assists · DIG digs · SA serves · SE serve errors · BS solo blocks · BA block assists · BE block errors. Swipe sideways to see additional statistics; jersey and player stay visible.</p>
+      </>}
     </section>
-    <section className="border-t border-slate-800 pt-4">
-      <h2 className="text-sm font-semibold">Rallies</h2>
-      {match.current.length > 0 && <p className="mt-2 text-sm text-slate-300">In progress: {rallyLine(match.current, roster)}</p>}
-      {match.rallies.length === 0 && match.current.length === 0 && <p className="mt-1 text-sm text-slate-400">No rallies recorded yet.</p>}
-      <div className="mt-2 max-h-56 space-y-1 overflow-y-auto overscroll-contain sm:max-h-80">{[...match.rallies].reverse().map((rally) => <p key={rally.id ?? rally.number} className="break-words rounded border border-slate-800 bg-slate-950 px-2 py-2 text-xs leading-relaxed sm:text-sm">R{rally.number} {rally.scoreAfter.home}-{rally.scoreAfter.away} {rallyLine(rally.events, roster)}</p>)}</div>
-    </section>
-
     <section className="border-t border-slate-800 pt-4">
       <h2 className="text-sm font-semibold">Insights and video evidence</h2>
       <p className="mt-1 text-sm text-slate-400">Automated recommendations and linked video snippets are not connected yet. This report currently shows live score and recorded team stats only.</p>
+    </section>
+    <section className="min-w-0 border-t border-slate-800 pt-4">
+      <button type="button" aria-expanded={historyExpanded} onClick={() => setHistoryExpanded((v) => !v)}
+        className="flex min-h-11 w-full items-center justify-between rounded px-1 text-left text-sm font-semibold hover:bg-slate-900">
+        <span>Rally history <span className="text-xs font-normal text-slate-400">({filteredRallies.length}/{match.rallies.length})</span></span>
+        <span className="text-xs text-sky-300">{historyExpanded ? 'Hide ▲' : 'Show ▼'}</span>
+      </button>
+      {historyExpanded && <>
+        <div className="mt-2 grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4">
+          <label className="col-span-2 text-xs text-slate-300 sm:col-span-4">Search rallies
+            <input type="search" value={historyQuery} onChange={(e) => setHistoryQuery(e.target.value)}
+              placeholder="Rally #, score, action, jersey…" aria-label="Search rally history"
+              className="mt-1 min-h-11 w-full rounded border border-slate-600 bg-slate-950 px-3 text-sm text-white" />
+          </label>
+          <label className="min-w-0 text-xs text-slate-300">Player
+            <select value={historyPlayer} onChange={(e) => setHistoryPlayer(e.target.value)}
+              className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-600 bg-slate-950 px-2 text-sm text-white">
+              <option value="all">All players</option>
+              {statPlayers.map((player) => <option key={player.id} value={player.id}>#{player.jersey} {[player.firstName, player.lastName].filter(Boolean).join(' ')}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0 text-xs text-slate-300">Stat / action
+            <select value={historyStat} onChange={(e) => setHistoryStat(e.target.value)}
+              className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-600 bg-slate-950 px-2 text-sm text-white">
+              <option value="all">All actions</option>
+              {historyTypes.map((type) => <option key={type} value={type}>{humanEventLabel(type)}</option>)}
+            </select>
+          </label>
+          <label className="min-w-0 text-xs text-slate-300">Set
+            <select value={historySet} onChange={(e) => setHistorySet(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+              className="mt-1 min-h-11 w-full min-w-0 rounded border border-slate-600 bg-slate-950 px-2 text-sm text-white">
+              <option value="all">All sets</option>
+              {Array.from(new Set([...match.rallies.map((r) => r.set ?? 1), match.set])).sort((a, b) => a - b).map((set) => <option key={set} value={set}>Set {set}</option>)}
+            </select>
+          </label>
+          <button type="button" onClick={() => { setHistoryQuery(''); setHistoryPlayer('all'); setHistoryStat('all'); setHistorySet('all'); }}
+            className="min-h-11 self-end rounded border border-slate-600 px-3 text-xs text-slate-200 hover:bg-slate-800">Clear filters</button>
+        </div>
+        {match.current.length > 0 && <p className="mt-3 break-words text-xs text-slate-300">In progress: {rallyLine(match.current, statPlayers)}</p>}
+        <div className="mt-3 max-h-80 space-y-1 overflow-y-auto overscroll-contain" aria-live="polite">
+          {filteredRallies.length === 0 && <p className="py-3 text-sm text-slate-400">No rallies match these filters.</p>}
+          {filteredRallies.map((rally) => <p key={rally.id ?? rally.number}
+            className="break-words rounded border border-slate-800 bg-slate-950 px-2 py-2 text-xs leading-relaxed sm:text-sm">
+            <span className="font-semibold text-sky-300">Set {rally.set ?? 1} · R{rally.number} · {rally.scoreAfter.home}-{rally.scoreAfter.away}</span>
+            {' · '}{rallyLine(rally.events, statPlayers)}
+          </p>)}
+        </div>
+      </>}
     </section>
     <p className="text-xs text-slate-500">Private team link. Anyone who has this link can view the match report while the host is available.</p>
   </main>;
