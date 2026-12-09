@@ -322,11 +322,12 @@ export default function Home() {
 
   const jerseyFor = (id: string | null) => roster.find((athlete) => athlete.id === id)?.jersey;
   const courtIds = courtDisplay === 'rotate'
-    ? [match.lineup[0], match.lineup[5], match.lineup[4], match.lineup[1], match.lineup[2], match.lineup[3]].filter((id): id is string => !!id)
+    ? match.lineup
     : match.visualLineup;
   const courtSlots = courtIds.map((id, index) => ({ athlete: roster.find((athlete) => athlete.id === id), position: index + 1 })).filter((slot): slot is { athlete: Athlete; position: number } => !!slot);
-  // Grid cells are filled in reading order; indices below select from courtSlots (index = position - 1)
-  // so the numbers always trace the same clockwise cycle (4-3-2-1-6-5) no matter which edge the net is on.
+  // The rotating lineup is already ordered by volleyball positions 1–6.
+  // Apply orientationOrder directly; reordering the lineup first reverses visual rotation.
+  // On side-out, position 2 moves to 1, 1 to 6, 6 to 5, etc. (clockwise).
   const orientationOrder: Record<CourtOrientation, number[]> = {
     top: [3, 2, 1, 4, 5, 0],
     right: [4, 3, 5, 2, 0, 1],
