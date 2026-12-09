@@ -21,10 +21,20 @@ function Write-Status([bool]$Ok, [string]$Message, [hashtable]$Extra) {
   [System.IO.File]::AppendAllText($logPath, $line + "`n", $utf8)
 }
 
+# Windows PowerShell does not always preload the WinRT Task bridge assembly.
+# Load it explicitly before resolving System.WindowsRuntimeSystemExtensions.
+try {
+  Add-Type -AssemblyName 'System.Runtime.WindowsRuntime' -ErrorAction Stop
+} catch {
+  Write-Status $false 'Windows hotspot support could not load System.Runtime.WindowsRuntime. Run this helper with Windows PowerShell 5.1 on a supported Windows installation.' @{}
+  exit 1
+}
+
 function Await-Action($Action) {
   $method = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
     $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and -not $_.IsGenericMethod
   } | Select-Object -First 1
+  if (-not $method) { throw 'Windows Runtime asynchronous action bridge is unavailable.' }
   $task = $method.Invoke($null, @($Action))
   $task.Wait()
 }
@@ -33,6 +43,7 @@ function Await-Operation($Operation, [type]$ResultType) {
   $method = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
     $_.Name -eq 'AsTask' -and $_.IsGenericMethod -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
   } | Select-Object -First 1
+  if (-not $method) { throw 'Windows Runtime asynchronous operation bridge is unavailable.' }
   $task = $method.MakeGenericMethod($ResultType).Invoke($null, @($Operation))
   $task.Wait()
   return $task.Result
