@@ -65,6 +65,27 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
   }, [matchId, token]);
 
   if (!match) {
+  return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
+      <p className="text-xs font-bold uppercase tracking-widest text-sky-300">GamePath · Live report</p>
+      <h1 className="text-xl font-semibold">{status === 'loading' ? 'Connecting to match…' : status === 'offline' ? 'Report host unavailable' : 'Match report unavailable'}</h1>
+      <p className="text-sm text-slate-400">{status === 'offline' ? 'Reconnect to the team network and this page will retry automatically.' : status === 'unavailable' ? 'This link is invalid or the match has not synced to its host yet.' : 'Waiting for the host to publish this match.'}</p>
+      <p className="text-xs text-slate-500">The match host must be running and reachable on the same local network.</p>
+    </main>;
+  }
+
+  const events = [...match.rallies.flatMap((rally) => rally.events), ...match.current].map((event) => ({
+    eventType: event.eventType,
+    team: event.team,
+    athleteId: event.athleteId ?? undefined,
+  }));
+  const stats = calculateTeamStats(events);
+  // A libero can also appear in the starting lineup; render each athlete once.
+  const reportPlayers = Array.from(
+    new Map(
+      [...(match.startingLineup ?? []), ...(match.liberos ?? [])].map((athlete) => [athlete.id, athlete] as const),
+    ).values(),
+  );
+
     const statRallies = match.rallies.filter((rally) => statsSet === 'all' || (rally.set ?? 1) === statsSet);
   const statEvents = statRallies.flatMap((rally) => {
     const assists = deriveAssistEventIds(rally.events.map((event) => ({ ...event, id: event.id ?? '' })));
@@ -113,27 +134,6 @@ export default function SharedMatchReport({ matchId, token }: SharedMatchReportP
     blockAssists: statEvents.filter((e) => e.eventType === 'block_assist' && e.team === 'home').length,
     blockErrors: statEvents.filter((e) => e.eventType === 'block_error' && e.team === 'home').length,
   };
-
-  return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-widest text-sky-300">GamePath · Live report</p>
-      <h1 className="text-xl font-semibold">{status === 'loading' ? 'Connecting to match…' : status === 'offline' ? 'Report host unavailable' : 'Match report unavailable'}</h1>
-      <p className="text-sm text-slate-400">{status === 'offline' ? 'Reconnect to the team network and this page will retry automatically.' : status === 'unavailable' ? 'This link is invalid or the match has not synced to its host yet.' : 'Waiting for the host to publish this match.'}</p>
-      <p className="text-xs text-slate-500">The match host must be running and reachable on the same local network.</p>
-    </main>;
-  }
-
-  const events = [...match.rallies.flatMap((rally) => rally.events), ...match.current].map((event) => ({
-    eventType: event.eventType,
-    team: event.team,
-    athleteId: event.athleteId ?? undefined,
-  }));
-  const stats = calculateTeamStats(events);
-  // A libero can also appear in the starting lineup; render each athlete once.
-  const reportPlayers = Array.from(
-    new Map(
-      [...(match.startingLineup ?? []), ...(match.liberos ?? [])].map((athlete) => [athlete.id, athlete] as const),
-    ).values(),
-  );
 
   return <main className="mx-auto min-h-screen max-w-3xl space-y-4 p-4 text-slate-100 sm:p-8">
     <header className="border-b border-slate-700 pb-4">
