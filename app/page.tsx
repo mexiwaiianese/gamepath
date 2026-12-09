@@ -96,6 +96,7 @@ export default function Home() {
   const [editingRallyId, setEditingRallyId] = useState<string | null>(null);
   const [editedEvents, setEditedEvents] = useState<Event[]>([]);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [statSort, setStatSort] = useState<{ key: string; direction: 'asc' | 'desc' }>({ key: 'kills', direction: 'desc' });
   const [courtDisplay, setCourtDisplay] = useState<'static' | 'rotate'>('static');
   const [courtOrientation, setCourtOrientation] = useState<CourtOrientation>('bottom');
   const [storageReady, setStorageReady] = useState(false);
@@ -533,17 +534,45 @@ export default function Home() {
       <p className="mt-1 text-xs text-slate-400">{statReport ? `${statReport.confirmed} confirmed · ${statReport.accepted} accepted` : 'Confidence appears after this device reaches the main computer.'}</p>
       <p className="mt-2 text-xs text-slate-500">Two keepers recording the same touch confirm it. A difference keeps the master label as accepted, weighted by that keeper's past accuracy. Other keepers' extra touches stay here until the master records that rally.</p>
       {device?.role === 'stat' && <button type="button" onClick={() => { const next = { ...device, master: true }; saveDevice(next); setDevice(next); }} className="mt-3 rounded border border-sky-700 px-2 py-1 text-xs text-sky-200">{device.master ? 'This device is the master record' : 'Make this device the master'}</button>}
-    </div>{roster.map((a) => {
-      const stats = calculatePlayerStats(matchStatEvents, a.id);
-      return <div key={a.id} className="mb-2 rounded border border-slate-800 p-2 text-sm">
-        <div className="flex items-center justify-between gap-2"><span>#{a.jersey} {a.firstName} {a.lastName}</span><span className="shrink-0 text-slate-400">K {stats.kills} • A {stats.assists} • D {stats.digs}</span></div>
-        <div className="mt-2 grid grid-cols-3 gap-2 border-t border-slate-800 pt-2 text-xs">
-          <div><span className="block text-slate-500">Hitting %</span>{stats.hittingPercentage.toFixed(3)}</div>
-          <div><span className="block text-slate-500">Serve In</span>{stats.serveInPercentage.toFixed(1)}%</div>
-          <div><span className="block text-slate-500">Serve Eff.</span>{stats.serveEfficiency.toFixed(1)}%</div>
-        </div>
-      </div>;
-    })}</Drawer>}
+    </div>
+    <p className="mb-2 text-xs text-slate-400">Tap any column heading to sort. Tap again to reverse the order. Statistics reflect completed rallies.</p>
+    <div className="max-h-[65vh] overflow-auto rounded border border-slate-700" role="region" aria-label="Sortable match player statistics" tabIndex={0}>
+      <table className="w-full min-w-[1080px] border-collapse text-right text-xs tabular-nums">
+        <thead className="sticky top-0 z-10 bg-slate-900 text-slate-200"><tr>
+          {([
+            ['jersey', '#'], ['name', 'Player'], ['kills', 'K'], ['attackAttempts', 'TA'], ['attackErrors', 'AE'], ['hittingPercentage', 'HIT%'],
+            ['assists', 'AST'], ['digs', 'DIG'], ['serveAttempts', 'SA'], ['aces', 'ACE'], ['serveErrors', 'SE'], ['serveInPercentage', 'IN%'],
+            ['receptionAttempts', 'REC'], ['receptionErrors', 'RE'], ['averageReceptionRating', 'REC AVG'], ['soloBlocks', 'BS'], ['blockAssists', 'BA'], ['blockErrors', 'BE'],
+          ] as const).map(([key, label]) => <th key={key} scope="col" className={`whitespace-nowrap border-b border-slate-700 px-2 py-3 ${key === 'name' ? 'text-left' : ''}`}>
+            <button type="button" className="w-full whitespace-nowrap text-inherit hover:text-sky-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400" aria-label={`Sort by ${label}`} aria-sort={undefined} onClick={() => setStatSort((old) => ({ key, direction: old.key === key && old.direction === 'desc' ? 'asc' : 'desc' }))}>
+              {label}{statSort.key === key ? (statSort.direction === 'desc' ? ' ↓' : ' ↑') : ' ↕'}
+            </button>
+          </th>)}
+        </tr></thead>
+        <tbody>
+          {roster.map((a) => {
+            const stats = calculatePlayerStats(matchStatEvents, a.id);
+            const own = matchStatEvents.filter((e) => e.athleteId === a.id);
+            const count = (type: string) => own.filter((e) => e.eventType === type).length;
+            return { id: a.id, jersey: a.jersey, name: `${a.firstName} ${a.lastName}`, ...stats, soloBlocks: count('solo_block'), blockAssists: count('block_assist'), blockErrors: count('block_error') };
+          }).sort((a, b) => {
+            const key = statSort.key as keyof typeof a;
+            const av = a[key], bv = b[key];
+            const comparison = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv), undefined, { numeric: true });
+            return (statSort.direction === 'asc' ? 1 : -1) * comparison || a.jersey - b.jersey;
+          }).map((row, index) => <tr key={row.id} className={index % 2 ? 'bg-slate-900/60' : 'bg-slate-950/60'}>
+            <td className="border-b border-slate-800 px-2 py-2">{row.jersey}</td>
+            <td className="whitespace-nowrap border-b border-slate-800 px-2 py-2 text-left font-medium">{row.name}</td>
+            <td className="px-2 py-2">{row.kills}</td><td className="px-2 py-2">{row.attackAttempts}</td><td className="px-2 py-2">{row.attackErrors}</td><td className="px-2 py-2">{row.hittingPercentage.toFixed(3)}</td>
+            <td className="px-2 py-2">{row.assists}</td><td className="px-2 py-2">{row.digs}</td><td className="px-2 py-2">{row.serveAttempts}</td><td className="px-2 py-2">{row.aces}</td><td className="px-2 py-2">{row.serveErrors}</td><td className="px-2 py-2">{row.serveInPercentage.toFixed(1)}%</td>
+            <td className="px-2 py-2">{row.receptionAttempts}</td><td className="px-2 py-2">{row.receptionErrors}</td><td className="px-2 py-2">{row.averageReceptionRating.toFixed(2)}</td>
+            <td className="px-2 py-2">{row.soloBlocks}</td><td className="px-2 py-2">{row.blockAssists}</td><td className="px-2 py-2">{row.blockErrors}</td>
+          </tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p className="mt-2 text-xs text-slate-500">K kills · TA attack attempts · AE attack errors · HIT% hitting percentage · AST assists · DIG digs · SA serve attempts · SE service errors · BS solo blocks · BA block assists · BE block errors. Horizontal scrolling is confined to the table on narrow screens.</p>
+    </Drawer>}
     {matchesOpen && <Drawer title="Games" close={() => setMatchesOpen(false)}><div className="space-y-2"><button className="block w-full rounded border border-sky-700 bg-slate-900 p-3 text-left text-sm" onClick={() => setMatchesOpen(false)}><strong>{match.team} vs {match.opponent}</strong><p className="mt-1 text-xs text-slate-400">{match.seasonName} · {match.numberOfSets} sets · {match.scoringType} to {match.pointsToWin} · Current game</p><p className="mt-1 text-xs text-slate-400">Court starters: {match.startingLineup.map((athlete) => `#${athlete.jersey} ${athlete.firstName} ${athlete.lastName}`).join(', ') || 'No lineup snapshot'}</p><p className="mt-1 text-xs text-slate-400">Libero(s): {match.liberos.map((athlete) => `#${athlete.jersey} ${athlete.firstName} ${athlete.lastName}`).join(', ') || 'None recorded'}</p></button>{archivedMatches.map((archivedMatch) => <button key={archivedMatch.id} className="block w-full rounded border border-slate-800 bg-slate-900 p-3 text-left text-sm" onClick={() => openArchivedMatch(archivedMatch)}><strong>{archivedMatch.team} vs {archivedMatch.opponent}</strong><p className="mt-1 text-xs text-slate-400">{archivedMatch.seasonName} · {archivedMatch.numberOfSets} sets · {archivedMatch.scoringType} to {archivedMatch.pointsToWin} · {archivedMatch.score.home}-{archivedMatch.score.away}</p><p className="mt-1 text-xs text-slate-400">Court starters: {archivedMatch.startingLineup.map((athlete) => `#${athlete.jersey} ${athlete.firstName} ${athlete.lastName}`).join(', ') || 'No lineup snapshot'}</p><p className="mt-1 text-xs text-slate-400">Libero(s): {archivedMatch.liberos.map((athlete) => `#${athlete.jersey} ${athlete.firstName} ${athlete.lastName}`).join(', ') || 'None recorded'}</p></button>)}</div></Drawer>}
     <NewMatchDialog key={liberoPlayers.map((athlete) => `${athlete.id}:${athlete.positions.join(',')}`).join('|')} open={newMatchOpen} seasonName={selectedSeason?.name ?? ''} starterCount={selectedSeason?.starters.length ?? 0} liberos={liberoPlayers} canCreate={team.level !== 'grade' || !!team.grade} onClose={() => setNewMatchOpen(false)} onCreate={createMatch} />
     {match.shareToken && <MatchShareDialog key={match.id} open={shareDialogOpen} matchId={match.id} token={match.shareToken} defaultOrigin={shareOrigin} cameras={match.cameras} syncStatus={shareSyncStatus?.matchId === match.id ? shareSyncStatus.status : 'pending'} onClose={() => setShareDialogOpen(false)} />}
