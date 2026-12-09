@@ -495,7 +495,17 @@ export default function Home() {
       ] as Array<[string, () => void, string]>).map(([label, action, color]) => <button key={label} type="button" onClick={() => { action(); setMenuOpen(false); }} className={`rounded border px-2 py-1 ${color}`}>{label}</button>)}</div>
     </header>
     {shareSyncStatus?.status === 'failed' && <p className="rounded border border-amber-700 bg-amber-950/40 px-3 py-2 text-xs text-amber-200">Stats on this screen are not reaching the other devices yet. Retrying.</p>}
-    {statReport && statReport.pending.length > 0 && <section className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300"><strong className="text-slate-100">Waiting to commit.</strong> {statReport.pending.map((row) => <span key={`${row.deviceId}-${row.rallyNumber}-${row.events.length}`} className="mt-1 block">R{row.rallyNumber} from {row.keeper}: {row.events.map((event) => humanEventLabel(event.eventType)).join(' → ')}</span>)}</section>}
+    {device?.role === 'stat' && statReport?.masterDeviceId && statReport.masterDeviceId !== device.id && <section className="rounded border border-amber-600 bg-amber-950/50 px-3 py-3 text-sm text-amber-100" role="status">
+      <strong>SECONDARY STAT KEEPER — NOT THE OFFICIAL SCOREBOARD</strong>
+      <p className="mt-1 text-xs">Your rallies are saved as a separate stat book, but they do not update the official score until this device becomes the master. The live scoreboard may revert to the current master.</p>
+      <button type="button" className="mt-2 rounded border border-amber-400 px-3 py-2 font-semibold hover:bg-amber-900" onClick={() => {
+        if (!window.confirm('Make this device the master stat keeper? Its local rally history and score will become the official record. Only do this if it has the correct match history.')) return;
+        const next = { ...device, master: true };
+        saveDevice(next);
+        setDevice(next);
+      }}>MAKE THIS DEVICE MASTER</button>
+    </section>}
+    {statReport && statReport.pending.length > 0 && <section className="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300"><strong className="text-slate-100">Secondary stat entries — not yet in the official scoreboard.</strong> {statReport.pending.map((row) => <span key={`${row.deviceId}-${row.rallyNumber}-${row.events.length}`} className="mt-1 block">R{row.rallyNumber} from {row.keeper}: {row.events.map((event) => humanEventLabel(event.eventType)).join(' → ')}</span>)}</section>}
     {view === 'roster' ? <TeamSetup team={team} onTeamChange={setTeam} coaches={coaches} onCoachesChange={setCoaches} seasons={seasons} selectedSeasonId={selectedSeasonId} onSelectedSeasonChange={setSelectedSeasonId} onAddSeason={addSeason} roster={roster} onRosterChange={updateRoster} onToggleStarter={toggleStarter} /> : <>
       <section className="flex items-center gap-2 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs"><strong className="shrink-0 uppercase tracking-[.15em] text-slate-400">Current</strong><span className="whitespace-nowrap">{liveNotation}</span><span className="ml-auto shrink-0 text-sky-300">NEXT: {guidance}</span></section>
       {shareOrigin && <section className="flex items-center gap-2 overflow-x-auto rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs"><strong className="shrink-0 uppercase tracking-[.15em] text-slate-400">Cameras</strong>{match.cameras.map((camera, index) => <a key={camera.id} className="whitespace-nowrap text-sky-300" href={cameraSetupUrl(shareOrigin, match.id, camera.id, match.shareToken)} target="_blank" rel="noreferrer">Camera {index + 1}: {cameraPositionLabel(camera.position)}</a>)}</section>}
