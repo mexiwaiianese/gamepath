@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, adminCookieOptions, createAdminSession, passwordMatches, sameAdminOrigin, validAdminSession } from '../lib/admin-auth';
+import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, adminCookieOptions, adminPortalRedirectUrl, createAdminSession, passwordMatches, sameAdminOrigin, validAdminSession } from '../lib/admin-auth';
 import { guard } from '../lib/admin-access';
 import { POST as session } from '../app/api/admin/session/route.dev';
 import { GET as taggersGet, POST as taggersPost } from '../app/api/admin/taggers/route.dev';
@@ -9,6 +9,8 @@ import { GET as videosGet, POST as videosPost } from '../app/api/admin/videos/ro
 import { POST as upload } from '../app/api/admin/videos/upload/route.dev';
 import { POST as pipeline } from '../app/api/admin/videos/pipeline/route.dev';
 import { GET as fileGet, HEAD as fileHead } from '../app/api/admin/videos/file/route.dev';
+import { GET as rosterGet, POST as rosterPost } from '../app/api/admin/tagger-roster/route.dev';
+import { DELETE as rosterDelete, PATCH as rosterPatch } from '../app/api/admin/tagger-roster/[id]/route.dev';
 
 // Deliberately test-only; never a configured/default app password.
 const password = 'test-only-unique-admin-secret';
@@ -49,6 +51,19 @@ test('same-origin checks distinguish localhost ports and reject foreign or malfo
   assert.equal(sameAdminOrigin(request('/', { headers: { 'sec-fetch-site': 'cross-site' } })), false);
 });
 
+
+test('admin portal redirects stay on the Host the browser opened, not request.url', () => {
+  const mismatch = new Request('http://localhost:3000/api/admin/session/', { headers: { host: '127.0.0.1:3000' } });
+  assert.equal(adminPortalRedirectUrl(mismatch).href, 'http://127.0.0.1:3000/admin/');
+  assert.equal(adminPortalRedirectUrl(mismatch, 'invalid').href, 'http://127.0.0.1:3000/admin/?login=invalid');
+
+  const local = new Request('http://localhost:3000/api/admin/session/', { headers: { host: 'localhost:3000' } });
+  assert.equal(adminPortalRedirectUrl(local).href, 'http://localhost:3000/admin/');
+
+  const proto = new Request('http://localhost:3000/api/admin/session/', { headers: { host: '127.0.0.1:3000', 'x-forwarded-proto': 'https' } });
+  assert.equal(adminPortalRedirectUrl(proto).href, 'https://127.0.0.1:3000/admin/');
+});
+
 test('admin API boundary, login/logout and fail-closed configuration', async (t) => {
   const saved = { NODE_ENV: process.env.NODE_ENV, GAMEPATH_ADMIN_PASSWORD: process.env.GAMEPATH_ADMIN_PASSWORD };
   Object.assign(process.env, { NODE_ENV: 'development', GAMEPATH_ADMIN_PASSWORD: password });
@@ -60,7 +75,10 @@ test('admin API boundary, login/logout and fail-closed configuration', async (t)
         ['/api/admin/videos/', 'GET', videosGet], ['/api/admin/videos/', 'POST', videosPost],
         ['/api/admin/videos/upload/', 'POST', upload], ['/api/admin/videos/pipeline/', 'POST', pipeline],
         ['/api/admin/videos/file/', 'GET', fileGet], ['/api/admin/videos/file/', 'HEAD', fileHead],
+        ['/api/admin/tagger-roster/', 'GET', rosterGet], ['/api/admin/tagger-roster/', 'POST', rosterPost],
       ];
+      assert.equal((await rosterPatch(request('/api/admin/tagger-roster/abc/', { method: 'PATCH' }), { params: Promise.resolve({ id: 'abc' }) })).status, 401);
+      assert.equal((await rosterDelete(request('/api/admin/tagger-roster/abc/', { method: 'DELETE' }), { params: Promise.resolve({ id: 'abc' }) })).status, 401);
       for (const [path, method, handler] of routes) {
         const response = await handler(request(path, { method }));
         assert.equal(response.status, 401, `${method} ${path}`);
@@ -100,6 +118,16 @@ test('admin API boundary, login/logout and fail-closed configuration', async (t)
       assert.equal((await login(`password=${password}`, { origin: 'http://evil.test' })).status, 403);
       const oversized = await login(`password=${'x'.repeat(5000)}`);
       assert.equal(new URL(oversized.headers.get('location')!).searchParams.get('login'), 'invalid');
+    });
+    await t.test('login redirect uses the Host header when request.url says localhost', async () => {
+      const response = await session(new Request('http://localhost:3000/api/admin/session/', {
+        method: 'POST',
+        body: `password=${password}`,
+        headers: { host: '127.0.0.1:3000', origin: 'http://127.0.0.1:3000', 'content-type': 'application/x-www-form-urlencoded' },
+      }));
+      assert.equal(response.status, 303);
+      assert.equal(response.headers.get('location'), 'http://127.0.0.1:3000/admin/');
+      assert.ok(response.headers.get('set-cookie')?.includes(ADMIN_COOKIE));
     });
     await t.test('process-local login rate limit rejects repeated guesses', async () => {
       let last: Response | undefined;
