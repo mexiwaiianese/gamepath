@@ -48,3 +48,9 @@ next-env.d.ts
 # python bytecode
 __pycache__/
 *.pyc
+
+# hosted app workspace artifacts
+apps/*/node_modules/
+apps/*/.next/
+apps/*/out/
+apps/*/*.tsbuildinfo
