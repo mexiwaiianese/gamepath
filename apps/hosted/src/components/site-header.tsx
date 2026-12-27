@@ -42,7 +42,7 @@ export function SiteHeader() {
             aria-hidden="true"
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-400/40 bg-sky-500/15 text-sky-300 transition group-hover:border-sky-400/70 group-hover:bg-sky-500/20"
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg viewBox="0 0 24 24" width="20" height="20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="3" y="4" width="18" height="16" rx="2" />
               <line x1="12" y1="4" x2="12" y2="20" />
               <path d="M6 15l4-4 3 3 5-6" />

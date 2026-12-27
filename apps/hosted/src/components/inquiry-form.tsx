@@ -151,7 +151,7 @@ export function InquiryForm({ kind, submitLabel }: InquiryFormProps) {
       )}
 
       {/* Honeypot field — visually hidden from assistive tech and keyboard users */}
-      <div className="sr-only" aria-hidden="true">
+      <div hidden className="hidden sr-only" aria-hidden="true">
         <label htmlFor="inquiry-website">Website</label>
         <input
           id="inquiry-website"
