@@ -31,7 +31,28 @@ export default function RequestDemoPage() {
             controlled pilots. All demos run on synthetic data.
           </p>
 
-          <ul className="space-y-2.5 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm text-slate-300">
+          {/* Bright Team Huddle Photo */}
+          <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-lg">
+            <img
+              src="/images/volleyball-team-huddle.jpg"
+              alt="Collegiate volleyball team celebrating in a bright gymnasium huddle"
+              className="h-48 w-full object-cover"
+            />
+          </div>
+
+          {/* Live App UI Preview Thumbnail */}
+          <figure className="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-lg">
+            <img
+              src="/images/ui-local-scorer.png"
+              alt="Preview of the GamePath local volleyball court scorer interface"
+              className="h-auto w-full"
+            />
+            <figcaption className="border-t border-slate-800 px-3.5 py-2 font-mono text-[11px] text-sky-300">
+              Live Demo Preview — Synthetic Match
+            </figcaption>
+          </figure>
+
+          <ul className="space-y-2 text-xs text-slate-300">
             {[
               "Offline court-side volleyball scoring & rotations",
               "Opt-in HTTPS publication preview (default OFF)",

@@ -12,9 +12,9 @@ export const metadata = buildPageMetadata({
 
 export default function ContactPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid gap-10 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-5">
+        <div className="space-y-5 lg:col-span-5">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
             Contact
           </p>
@@ -26,6 +26,15 @@ export default function ContactPage() {
             </Link>
             .
           </p>
+
+          <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-lg">
+            <img
+              src="/images/coach-sideline.jpg"
+              alt="Volleyball coach watching a match from the sideline with a tablet"
+              className="h-52 w-full object-cover"
+            />
+          </div>
+
           <div className="flex items-start gap-2.5 rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-xs text-slate-300">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
             <span>

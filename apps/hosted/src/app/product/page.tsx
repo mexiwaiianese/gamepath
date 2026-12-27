@@ -14,7 +14,7 @@ export const metadata = buildPageMetadata({
 export default function ProductPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      {/* Product Hero Split */}
+      {/* Bright Setter Hero Split */}
       <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-5">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
@@ -45,15 +45,49 @@ export default function ProductPage() {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-2xl shadow-sky-950/25">
+          <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-2xl">
             <img
-              src="/images/ui-local-scorer.png"
-              alt="GamePath local-first volleyball court scoring interface"
-              className="h-auto w-full"
+              src="/images/volleyball-setter-action.jpg"
+              alt="Collegiate volleyball setter jumping to deliver a clean overhead set in a bright gymnasium"
+              className="h-auto w-full object-cover"
             />
           </div>
         </div>
       </div>
+
+      {/* Multi-Screen Real UI Gallery */}
+      <section className="mt-14">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-2xl font-bold text-slate-50">Live App Screenshots (Synthetic)</h2>
+          <StatusBadge status="Available" />
+        </div>
+        <div className="mt-5 grid gap-6 lg:grid-cols-2">
+          <figure className="space-y-2">
+            <div className="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-xl">
+              <img
+                src="/images/ui-local-scorer.png"
+                alt="GamePath local-first volleyball court scoring interface"
+                className="h-auto w-full"
+              />
+            </div>
+            <figcaption className="text-xs text-slate-400">
+              Court-side scorer with live rotation zones and rally controls
+            </figcaption>
+          </figure>
+          <figure className="space-y-2">
+            <div className="overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950 shadow-xl">
+              <img
+                src="/images/ui-stats-view.png"
+                alt="GamePath match stats table showing live player box scores and stat confidence"
+                className="h-auto w-full"
+              />
+            </div>
+            <figcaption className="text-xs text-slate-400">
+              Live sortable Match Stats &amp; multi-keeper confidence view
+            </figcaption>
+          </figure>
+        </div>
+      </section>
 
       {/* Compact Maturity Cards */}
       <section className="mt-14">

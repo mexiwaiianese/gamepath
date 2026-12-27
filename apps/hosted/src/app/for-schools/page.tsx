@@ -35,10 +35,10 @@ export default function ForSchoolsPage() {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="overflow-hidden rounded-2xl border border-slate-800">
+          <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-xl">
             <img
-              src="/images/court-serve-receive.jpg"
-              alt="Collegiate volleyball team lined up in formation on a school court"
+              src="/images/volleyball-team-huddle.jpg"
+              alt="Collegiate volleyball teammates celebrating together in a bright school gym"
               className="h-auto w-full object-cover"
             />
           </div>

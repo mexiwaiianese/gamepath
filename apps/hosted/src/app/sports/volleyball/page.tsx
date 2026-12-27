@@ -15,23 +15,23 @@ export const metadata = buildPageMetadata({
 export default function VolleyballPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      {/* Photo Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-800">
+      {/* Bright Photo Banner with Light Bottom-Only Scrim */}
+      <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 shadow-xl">
         <img
           src="/images/court-serve-receive.jpg"
-          alt="Collegiate volleyball team set in serve-receive formation on a hardwood court"
-          className="h-64 w-full object-cover object-center opacity-55 sm:h-80"
+          alt="Collegiate volleyball team set in serve-receive formation on a bright hardwood court"
+          className="h-72 w-full object-cover object-center sm:h-96"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/65 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-300">
+            <span className="rounded-full bg-slate-950/80 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-sky-300 backdrop-blur">
               Initial Sport — Volleyball
             </span>
             <StatusBadge status="Available" />
             <StatusBadge status="Planned" />
           </div>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-50 sm:text-5xl">
+          <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-white drop-shadow sm:text-5xl">
             Rotations, serve-receive, and personnel — at a glance.
           </h1>
         </div>

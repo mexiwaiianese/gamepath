@@ -13,16 +13,28 @@ export const metadata = buildPageMetadata({
 export default function PrivacySecurityPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-2xl space-y-3">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">
-          Privacy &amp; Security
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight text-slate-50">
-          Student privacy built into the architecture.
-        </h1>
-        <p className="text-base text-slate-300">
-          No raw video, athlete PII, or medical details leave your local network by default.
-        </p>
+      {/* Split Hero with Bright Photo */}
+      <div className="grid items-center gap-8 lg:grid-cols-12">
+        <div className="space-y-3 lg:col-span-6">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">
+            Privacy &amp; Security
+          </p>
+          <h1 className="text-4xl font-bold tracking-tight text-slate-50">
+            Student privacy built into the architecture.
+          </h1>
+          <p className="text-base text-slate-300">
+            No raw video, athlete PII, or medical details leave your local network by default.
+          </p>
+        </div>
+        <div className="lg:col-span-6">
+          <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-xl">
+            <img
+              src="/images/coach-sideline.jpg"
+              alt="Volleyball coach monitoring play from the sideline with a local tablet"
+              className="h-56 w-full object-cover sm:h-64"
+            />
+          </div>
+        </div>
       </div>
 
       <div className="mt-8">
@@ -67,7 +79,7 @@ export default function PrivacySecurityPage() {
         })}
       </div>
 
-      {/* Expandable Deep-Dive Accordions (all §2 details preserved without a wall of text) */}
+      {/* Expandable Deep-Dive Accordions */}
       <div className="mt-10 space-y-3">
         {[
           {
