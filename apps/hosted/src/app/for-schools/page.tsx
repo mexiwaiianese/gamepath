@@ -6,46 +6,64 @@ import { buildPageMetadata } from "@/lib/site-config";
 export const metadata = buildPageMetadata({
   title: "For Schools & Athletic Directors",
   description:
-    "Multi-team governance, local-first privacy posture, and controlled pilot onboarding for schools, districts, and volleyball clubs.",
+    "Multi-team governance, local-first privacy posture, and controlled pilot onboarding for schools and volleyball clubs.",
   path: "/for-schools",
 });
 
 export default function ForSchoolsPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="max-w-3xl space-y-4">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
-          For Schools &amp; Programs
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl">
-          Program-wide intelligence with school-grade privacy governance.
-        </h1>
-        <p className="text-lg leading-relaxed text-slate-300">
-          Athletic directors and IT teams shouldn&apos;t have to choose between modern coaching
-          insights and protecting student-athletes. GamePath starts local-only and adds
-          organization-controlled external sharing only when your school approves it.
-        </p>
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="grid items-center gap-10 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-5">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
+            For Schools &amp; Programs
+          </p>
+          <h1 className="text-4xl font-bold tracking-tight text-slate-50">
+            Program intelligence with school-grade privacy.
+          </h1>
+          <p className="text-base text-slate-300">
+            Start local-only with zero IT firewall changes, then opt in to role-scoped portals
+            when your administration approves.
+          </p>
+          <Link
+            href="/request-demo"
+            className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-sky-400"
+          >
+            Request School Pilot
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="overflow-hidden rounded-2xl border border-slate-800">
+            <img
+              src="/images/court-serve-receive.jpg"
+              alt="Collegiate volleyball team lined up in formation on a school court"
+              className="h-auto w-full object-cover"
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
         {[
           {
             icon: Building2,
             status: "Pilot" as const,
-            title: "Multi-Team & Season Governance",
-            body: "Manage Varsity, JV, and Freshmen teams under one organization with per-team publication controls, role scoping, and audit logs.",
+            title: "Multi-Team Governance",
+            body: "Manage Varsity, JV, and Freshmen under one org with per-team publication controls and audit logs.",
           },
           {
             icon: ShieldCheck,
             status: "Available" as const,
             title: "Zero Inbound IT Risk",
-            body: "No open firewall ports, no exposed local databases, and no mandatory cloud upload of raw gym video or student records.",
+            body: "No open firewall ports, no exposed databases, and no mandatory cloud video upload.",
           },
           {
             icon: KeyRound,
             status: "Pilot" as const,
-            title: "Invite-Only Access & Consent Records",
-            body: "Explicit expiring invitations, MFA for privileged administrators, and separate consent tracking for live reports vs. video annotation.",
+            title: "Invite-Only & Audited",
+            body: "Expiring invitations, MFA for admins, and separate consent records for live stats vs. tagging.",
           },
         ].map((item) => {
           const Icon = item.icon;
@@ -59,35 +77,11 @@ export default function ForSchoolsPage() {
                 <StatusBadge status={item.status} />
               </div>
               <h2 className="mt-4 text-lg font-semibold text-slate-100">{item.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">{item.body}</p>
+              <p className="mt-2 text-sm text-slate-300">{item.body}</p>
             </div>
           );
         })}
       </div>
-
-      <section className="mt-12 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
-        <h2 className="text-2xl font-bold text-slate-50">Controlled Pilot Onboarding</h2>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-300">
-          Pricing and commercial packages are request-demo only during our pilot phase. Before any
-          school enables external publication, we walk through local installation, consent
-          documentation, publication previews, and revocation drills together.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/request-demo"
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-sky-400"
-          >
-            Request School Pilot Info
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-          <Link
-            href="/privacy-security"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-100 hover:border-slate-500"
-          >
-            Read Security Architecture
-          </Link>
-        </div>
-      </section>
     </div>
   );
 }

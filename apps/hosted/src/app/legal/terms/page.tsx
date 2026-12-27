@@ -1,4 +1,4 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, ChevronDown } from "lucide-react";
 import { buildPageMetadata } from "@/lib/site-config";
 
 export const metadata = buildPageMetadata({
@@ -8,66 +8,53 @@ export const metadata = buildPageMetadata({
   path: "/legal/terms",
 });
 
+const SECTIONS = [
+  {
+    title: "1. Working Name & Preview Scope",
+    body: "GamePath is a working name pending final trademark clearance. This preview displays synthetic data and transparent maturity badges (Available, Pilot, Planned) for evaluation only.",
+  },
+  {
+    title: "2. Organization Authorization",
+    body: "Before enabling any opt-in hosted publication or remote annotation feature, participating organizations must obtain institutional approval and applicable athlete/guardian permissions.",
+  },
+  {
+    title: "3. Coaching Decision Support",
+    body: "Analytics and contextual interpretations are coaching decision support backed by rally evidence. GamePath makes no warranty of competitive outcomes, predictive accuracy, or automated officiating.",
+  },
+  {
+    title: "4. Pricing",
+    body: "Commercial pricing is request-demo only until finalized in a separate signed agreement.",
+  },
+] as const;
+
 export default function LegalTermsPage() {
   return (
-    <article className="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="rounded-xl border border-amber-500/40 bg-amber-950/25 p-4 text-sm text-amber-100">
-        <div className="flex items-start gap-2.5">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />
-          <p>
-            <strong>Draft Document — Pending Legal Review:</strong> These Terms of Service are a
-            working draft for the M1 preview site and have not yet been finalized by legal counsel.
-            &ldquo;GamePath&rdquo; is a working name pending final trademark clearance.
-          </p>
-        </div>
+    <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-950/25 p-4 text-xs text-amber-100">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+        <p>
+          <strong>Draft Pending Legal Review:</strong> Working draft for M1 preview.
+          &ldquo;GamePath&rdquo; is a working name pending final trademark clearance.
+        </p>
       </div>
 
-      <h1 className="mt-8 text-4xl font-bold tracking-tight text-slate-50">
-        Terms of Service (Draft)
-      </h1>
-      <p className="mt-2 font-mono text-xs text-slate-400">
-        Last updated: December 26, 2026 • Status: Draft for M1 Preview
-      </p>
+      <h1 className="mt-6 text-3xl font-bold text-slate-50">Terms of Service (Draft)</h1>
+      <p className="mt-1 font-mono text-xs text-slate-400">Updated Dec 26, 2026 • M1 Preview</p>
 
-      <div className="mt-8 space-y-8 text-sm leading-relaxed text-slate-300">
-        <section className="space-y-2">
-          <h2 className="text-xl font-semibold text-slate-100">1. Working Name &amp; Preview Scope</h2>
-          <p>
-            GamePath is a working name pending final trademark clearance. This public website
-            presents synthetic demonstration data and transparent roadmap maturity labels
-            (Available, Pilot, Planned) for informational and demo-request purposes only.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-xl font-semibold text-slate-100">
-            2. Organization Authorization &amp; Responsibilities
-          </h2>
-          <p>
-            Before enabling any opt-in hosted publication or remote video annotation feature,
-            participating schools, clubs, or organizations are responsible for obtaining required
-            institutional approvals and applicable athlete or guardian consents.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-xl font-semibold text-slate-100">
-            3. Coaching Decision Support — No Guaranteed Outcomes
-          </h2>
-          <p>
-            GamePath analytics and contextual interpretations are provided as coaching decision
-            support backed by match statistics and rally references. GamePath makes no warranty of
-            competitive outcomes, predictive accuracy, or automated officiating.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-xl font-semibold text-slate-100">4. Pricing &amp; Commercial Terms</h2>
-          <p>
-            Commercial pricing is request-demo only until finalized in a separate signed agreement
-            between the participating organization and GamePath.
-          </p>
-        </section>
+      <div className="mt-6 space-y-3">
+        {SECTIONS.map((s, i) => (
+          <details
+            key={s.title}
+            open={i === 0}
+            className="group rounded-xl border border-slate-800 bg-slate-900/60 px-5 py-4"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-slate-100">
+              <span>{s.title}</span>
+              <ChevronDown className="h-4 w-4 text-slate-400 transition group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-300">{s.body}</p>
+          </details>
+        ))}
       </div>
     </article>
   );

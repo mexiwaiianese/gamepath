@@ -1,31 +1,48 @@
 import Link from "next/link";
 import { ArrowRight, ClipboardCheck, Repeat, Target } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
-import { SyntheticNotice } from "@/components/synthetic-notice";
 import { buildPageMetadata } from "@/lib/site-config";
-import { SYNTHETIC_INTERPRETATION_STEPS } from "@/lib/synthetic-data";
 
 export const metadata = buildPageMetadata({
   title: "For Coaches",
   description:
-    "In-match and post-match volleyball workflows that turn rally logs into evidence-backed rotation, lineup, and serve-receive adjustments.",
+    "In-match and post-match volleyball workflows turning rally logs into clear rotation and lineup adjustments.",
   path: "/for-coaches",
 });
 
 export default function ForCoachesPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-      <div className="max-w-3xl space-y-4">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
-          For Coaches
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl">
-          Spend less time hunting through spreadsheets and more time coaching the next rotation.
-        </h1>
-        <p className="text-lg leading-relaxed text-slate-300">
-          Between sets, you don&apos;t need 40 unsorted columns. You need to see which rotation
-          stalled, which lineup stabilized serve-receive, and the exact rallies behind the numbers.
-        </p>
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="grid items-center gap-10 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-5">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
+            For Coaches
+          </p>
+          <h1 className="text-4xl font-bold tracking-tight text-slate-50">
+            Coach the next rotation, not a spreadsheet.
+          </h1>
+          <p className="text-base text-slate-300">
+            Spot stalled rotations, compare lineups with clear sample sizes, and jump straight to
+            the rallies that mattered.
+          </p>
+          <Link
+            href="/request-demo"
+            className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-sky-400"
+          >
+            Schedule Coach Demo
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="overflow-hidden rounded-2xl border border-slate-800">
+            <img
+              src="/images/coach-sideline.jpg"
+              alt="Volleyball coach tracking match play from the sideline with a tablet"
+              className="h-auto w-full object-cover"
+            />
+          </div>
+        </div>
       </div>
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -33,20 +50,20 @@ export default function ForCoachesPage() {
           {
             icon: Repeat,
             status: "Available" as const,
-            title: "Reliable Court-Side Capture",
-            body: "Keep official scoring on one machine while an assistant tracks a secondary stat book on LAN — without risking overwritten scores.",
+            title: "Court-Side Reliability",
+            body: "Offline master scoring with separate LAN secondary stat books that never overwrite official scores.",
           },
           {
             icon: Target,
             status: "Planned" as const,
-            title: "Rotation & Lineup Diagnostics",
-            body: "Compare side-out efficiency across R1–R6 and personnel combinations with explicit denominators and low-sample warnings.",
+            title: "Rotation Diagnostics",
+            body: "Side-out efficiency across R1–R6 with explicit denominators and low-sample warnings.",
           },
           {
             icon: ClipboardCheck,
             status: "Planned" as const,
-            title: "Practice Plans Backed by Evidence",
-            body: "Jump from a post-match takeaway straight to the cited rally IDs so players see why a seam adjustment or shot-selection drill matters.",
+            title: "Evidence-Backed Film & Drills",
+            body: "Every coaching takeaway links directly to cited rally IDs for focused practice plans.",
           },
         ].map((card) => {
           const Icon = card.icon;
@@ -60,44 +77,10 @@ export default function ForCoachesPage() {
                 <StatusBadge status={card.status} />
               </div>
               <h2 className="mt-4 text-lg font-semibold text-slate-100">{card.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-300">{card.body}</p>
+              <p className="mt-2 text-sm text-slate-300">{card.body}</p>
             </div>
           );
         })}
-      </div>
-
-      <section className="mt-12 space-y-5">
-        <SyntheticNotice />
-        <div className="grid gap-5 md:grid-cols-3">
-          {SYNTHETIC_INTERPRETATION_STEPS.map((step) => (
-            <div
-              key={step.stage}
-              className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6"
-            >
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-sky-400">
-                {step.stage}
-              </p>
-              <h3 className="mt-2 text-base font-semibold text-slate-100">{step.headline}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">{step.evidence}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Link
-          href="/request-demo"
-          className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-sky-400"
-        >
-          Schedule a Coach Demo
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-        <Link
-          href="/sports/volleyball"
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-100 hover:border-slate-500"
-        >
-          View Full Volleyball Example
-        </Link>
       </div>
     </div>
   );
