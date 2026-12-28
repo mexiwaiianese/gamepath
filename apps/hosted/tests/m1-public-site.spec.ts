@@ -215,11 +215,13 @@ describe("M1 Public Website — /api/inquiries Validation & Spam Protection", ()
     const prevKey = process.env.RESEND_API_KEY;
     const prevTo = process.env.INQUIRY_TO_EMAIL;
     const prevFrom = process.env.INQUIRY_FROM_EMAIL;
+    const prevReplyTo = process.env.INQUIRY_REPLY_TO_EMAIL;
     const origFetch = globalThis.fetch;
 
     process.env.RESEND_API_KEY = "re_test_mock_key";
     delete process.env.INQUIRY_TO_EMAIL;
     delete process.env.INQUIRY_FROM_EMAIL;
+    delete process.env.INQUIRY_REPLY_TO_EMAIL;
 
     let capturedUrl = "";
     let capturedBody: Record<string, unknown> = {};
@@ -257,7 +259,9 @@ describe("M1 Public Website — /api/inquiries Validation & Spam Protection", ()
       assert.equal(capturedUrl, "https://api.resend.com/emails");
       assert.deepEqual(capturedBody.to, ["nathan@dbx.dev"]);
       assert.equal(capturedBody.from, "GamePath <inquiries@mailclubstudio.com>");
-      assert.equal(capturedBody.reply_to, "treed@school.example");
+      assert.equal(capturedBody.reply_to, "gamepathpro@dbx.dev");
+      assert.ok(String(capturedBody.text).includes("treed@school.example"));
+      assert.ok(String(capturedBody.html).includes("treed@school.example"));
       assert.equal(capturedBody.subject, "[GamePath Demo Request] — Westside High");
     } finally {
       globalThis.fetch = origFetch;
@@ -265,6 +269,7 @@ describe("M1 Public Website — /api/inquiries Validation & Spam Protection", ()
       else delete process.env.RESEND_API_KEY;
       if (prevTo !== undefined) process.env.INQUIRY_TO_EMAIL = prevTo;
       if (prevFrom !== undefined) process.env.INQUIRY_FROM_EMAIL = prevFrom;
+      if (prevReplyTo !== undefined) process.env.INQUIRY_REPLY_TO_EMAIL = prevReplyTo;
     }
   });
 

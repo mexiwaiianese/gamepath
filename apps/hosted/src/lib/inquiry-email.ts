@@ -18,6 +18,7 @@ export interface SendInquiryEmailResult {
 
 const DEFAULT_TO_EMAIL = "nathan@dbx.dev";
 const DEFAULT_FROM_EMAIL = "GamePath <inquiries@mailclubstudio.com>";
+const DEFAULT_REPLY_TO_EMAIL = "gamepathpro@dbx.dev";
 const RESEND_API_URL = "https://api.resend.com/emails";
 
 export function escapeHtml(value: string): string {
@@ -91,6 +92,7 @@ export async function sendInquiryEmail(
 
   const toEmail = process.env.INQUIRY_TO_EMAIL?.trim() || DEFAULT_TO_EMAIL;
   const fromEmail = process.env.INQUIRY_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  const replyToEmail = process.env.INQUIRY_REPLY_TO_EMAIL?.trim() || DEFAULT_REPLY_TO_EMAIL;
   const { subject, text, html } = buildInquiryEmail(input);
 
   try {
@@ -103,7 +105,7 @@ export async function sendInquiryEmail(
       body: JSON.stringify({
         from: fromEmail,
         to: [toEmail],
-        reply_to: input.data.email,
+        reply_to: replyToEmail,
         subject,
         text,
         html,
