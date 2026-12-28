@@ -17,7 +17,7 @@ export interface SendInquiryEmailResult {
 }
 
 const DEFAULT_TO_EMAIL = "nathan@dbx.dev";
-const DEFAULT_FROM_EMAIL = "GamePath <inquiries@mailclubstudio.com>";
+const DEFAULT_FROM_EMAIL = "GamePath <gamepathpro@dbx.dev>";
 const DEFAULT_REPLY_TO_EMAIL = "gamepathpro@dbx.dev";
 const RESEND_API_URL = "https://api.resend.com/emails";
 

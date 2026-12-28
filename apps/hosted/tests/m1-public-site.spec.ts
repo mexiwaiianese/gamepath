@@ -258,7 +258,7 @@ describe("M1 Public Website — /api/inquiries Validation & Spam Protection", ()
       assert.ok(!/no external email was sent/i.test(body.message));
       assert.equal(capturedUrl, "https://api.resend.com/emails");
       assert.deepEqual(capturedBody.to, ["nathan@dbx.dev"]);
-      assert.equal(capturedBody.from, "GamePath <inquiries@mailclubstudio.com>");
+      assert.equal(capturedBody.from, "GamePath <gamepathpro@dbx.dev>");
       assert.equal(capturedBody.reply_to, "gamepathpro@dbx.dev");
       assert.ok(String(capturedBody.text).includes("treed@school.example"));
       assert.ok(String(capturedBody.html).includes("treed@school.example"));
