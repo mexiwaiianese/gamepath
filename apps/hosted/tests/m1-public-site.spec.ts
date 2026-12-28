@@ -14,6 +14,7 @@ import {
   SITE_URL,
 } from "../src/lib/site-config";
 import { resetRateLimitStore, validateInquiryPayload } from "../src/lib/inquiries";
+import { buildInquiryEmail, escapeHtml, sendInquiryEmail } from "../src/lib/inquiry-email";
 
 const APP_DIR = path.resolve(process.cwd(), "src/app");
 const SRC_DIR = path.resolve(process.cwd(), "src");
@@ -139,7 +140,10 @@ describe("M1 Public Website — /api/inquiries Validation & Spam Protection", ()
     assert.match(body.inquiryId, /^GP-MSG-/);
   });
 
-  it("accepts a valid demo inquiry and enforces rate limiting after 5 requests", async () => {
+  it("accepts a valid demo inquiry (local fallback when RESEND_API_KEY unset) and enforces rate limiting after 5 requests", async () => {
+    const prevKey = process.env.RESEND_API_KEY;
+    delete process.env.RESEND_API_KEY;
+    try {
     const payload = {
       kind: "demo",
       name: "Jordan Taylor",
@@ -162,10 +166,12 @@ describe("M1 Public Website — /api/inquiries Validation & Spam Protection", ()
         body: JSON.stringify(payload),
       });
       const res = await postInquiry(req);
-      assert.equal(res.status, 201);
-      const body = (await res.json()) as { ok: boolean; inquiryId: string };
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as { ok: boolean; id: string; inquiryId: string; delivered: boolean; message: string };
       assert.equal(body.ok, true);
-      assert.match(body.inquiryId, /^GP-DEMO-/);
+      assert.equal(body.delivered, false);
+      assert.equal(body.id, body.inquiryId);
+      assert.match(body.id, /^GP-DEMO-/);
     }
 
     // 6th request within 10 minutes should be rate-limited
@@ -180,6 +186,147 @@ describe("M1 Public Website — /api/inquiries Validation & Spam Protection", ()
     const blockedRes = await postInquiry(blockedReq);
     assert.equal(blockedRes.status, 429);
     assert.ok(blockedRes.headers.get("Retry-After"));
+    } finally {
+      if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+    }
+  });
+
+  it("escapes HTML and builds accurate Resend subject/body", () => {
+    assert.equal(escapeHtml(`<script>"&'</script>`), "&lt;script&gt;&quot;&amp;&#39;&lt;/script&gt;");
+    const built = buildInquiryEmail({
+      inquiryId: "GP-DEMO-123456",
+      data: {
+        kind: "demo",
+        name: "Alex <Coach>",
+        email: "alex@northvalley.example",
+        organization: "North Valley & Co",
+        role: "Coach",
+        teamCount: "3 teams",
+        message: "We want to see <rotations> & stats.",
+      },
+    });
+    assert.equal(built.subject, "[GamePath Demo Request] — North Valley & Co");
+    assert.ok(built.html.includes("&lt;rotations&gt; &amp; stats."));
+    assert.ok(!built.html.includes("<rotations>"));
+    assert.ok(built.text.includes("Reference ID: GP-DEMO-123456"));
+  });
+
+  it("delivers via Resend on 2xx and returns HTTP 200 with delivered: true", async () => {
+    const prevKey = process.env.RESEND_API_KEY;
+    const prevTo = process.env.INQUIRY_TO_EMAIL;
+    const prevFrom = process.env.INQUIRY_FROM_EMAIL;
+    const prevReplyTo = process.env.INQUIRY_REPLY_TO_EMAIL;
+    const origFetch = globalThis.fetch;
+
+    process.env.RESEND_API_KEY = "re_test_mock_key";
+    delete process.env.INQUIRY_TO_EMAIL;
+    delete process.env.INQUIRY_FROM_EMAIL;
+    delete process.env.INQUIRY_REPLY_TO_EMAIL;
+
+    let capturedUrl = "";
+    let capturedBody: Record<string, unknown> = {};
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      capturedUrl = String(input);
+      capturedBody = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      return new Response(JSON.stringify({ id: "email_123" }), { status: 200 });
+    }) as typeof fetch;
+
+    try {
+      const req = new Request("https://gamepathpro.com/api/inquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": "203.0.113.99",
+        },
+        body: JSON.stringify({
+          kind: "demo",
+          name: "Taylor Reed",
+          email: "treed@school.example",
+          organization: "Westside High",
+          role: "Athletic Director",
+          teamCount: "4 teams",
+          message: "Looking to pilot GamePath this fall season.",
+          consent: true,
+          website: "",
+        }),
+      });
+      const res = await postInquiry(req);
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as { ok: boolean; id: string; delivered: boolean; message: string };
+      assert.equal(body.ok, true);
+      assert.equal(body.delivered, true);
+      assert.ok(!/no external email was sent/i.test(body.message));
+      assert.equal(capturedUrl, "https://api.resend.com/emails");
+      assert.deepEqual(capturedBody.to, ["nathan@dbx.dev"]);
+      assert.equal(capturedBody.from, "GamePath <gamepathpro@dbx.dev>");
+      assert.equal(capturedBody.reply_to, "gamepathpro@dbx.dev");
+      assert.ok(String(capturedBody.text).includes("treed@school.example"));
+      assert.ok(String(capturedBody.html).includes("treed@school.example"));
+      assert.equal(capturedBody.subject, "[GamePath Demo Request] — Westside High");
+    } finally {
+      globalThis.fetch = origFetch;
+      if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+      else delete process.env.RESEND_API_KEY;
+      if (prevTo !== undefined) process.env.INQUIRY_TO_EMAIL = prevTo;
+      if (prevFrom !== undefined) process.env.INQUIRY_FROM_EMAIL = prevFrom;
+      if (prevReplyTo !== undefined) process.env.INQUIRY_REPLY_TO_EMAIL = prevReplyTo;
+    }
+  });
+
+  it("returns HTTP 502 when Resend returns a 5xx error", async () => {
+    const prevKey = process.env.RESEND_API_KEY;
+    const origFetch = globalThis.fetch;
+    process.env.RESEND_API_KEY = "re_test_mock_key";
+    globalThis.fetch = (async () => new Response("upstream error", { status: 500 })) as typeof fetch;
+
+    try {
+      const req = new Request("https://gamepathpro.com/api/inquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": "203.0.113.100",
+        },
+        body: JSON.stringify({
+          kind: "contact",
+          name: "Sam Rivera",
+          email: "sam@club.example",
+          message: "Question about offline local setup.",
+          consent: true,
+          website: "",
+        }),
+      });
+      const res = await postInquiry(req);
+      assert.equal(res.status, 502);
+      const body = (await res.json()) as { ok: boolean; error: string };
+      assert.equal(body.ok, false);
+      assert.ok(body.error.length > 0);
+    } finally {
+      globalThis.fetch = origFetch;
+      if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+      else delete process.env.RESEND_API_KEY;
+    }
+  });
+
+  it("returns configured: false from sendInquiryEmail when RESEND_API_KEY is unset", async () => {
+    const prevKey = process.env.RESEND_API_KEY;
+    delete process.env.RESEND_API_KEY;
+    try {
+      const r = await sendInquiryEmail({
+        inquiryId: "GP-MSG-000001",
+        data: {
+          kind: "contact",
+          name: "Casey",
+          email: "casey@example.com",
+          organization: "",
+          role: "Coach",
+          teamCount: "",
+          message: "Testing local fallback mode.",
+        },
+      });
+      assert.deepEqual(r, { configured: false, delivered: false });
+    } finally {
+      if (prevKey !== undefined) process.env.RESEND_API_KEY = prevKey;
+    }
   });
 });
 

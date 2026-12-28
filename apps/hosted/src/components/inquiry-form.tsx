@@ -75,7 +75,7 @@ export function InquiryForm({ kind, submitLabel }: InquiryFormProps) {
       });
 
       const body = (await response.json().catch(() => null)) as
-        | { ok?: boolean; inquiryId?: string; message?: string; errors?: Record<string, string>; error?: string }
+        | { ok?: boolean; id?: string; inquiryId?: string; delivered?: boolean; message?: string; errors?: Record<string, string>; error?: string }
         | null;
 
       if (!response.ok || !body?.ok) {
@@ -89,10 +89,10 @@ export function InquiryForm({ kind, submitLabel }: InquiryFormProps) {
       }
 
       setConfirmation({
-        inquiryId: body.inquiryId ?? "GP-RECEIVED",
+        inquiryId: body.id ?? body.inquiryId ?? "GP-RECEIVED",
         message:
           body.message ??
-          "Thank you. Your inquiry has been validated and recorded in this preview environment.",
+          "Thank you. Your request has been received and our team has been notified.",
       });
       setName("");
       setEmail("");
@@ -335,7 +335,7 @@ export function InquiryForm({ kind, submitLabel }: InquiryFormProps) {
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-slate-400">
-          M1 preview mode: submissions are validated and logged without sending external email.
+          We use your contact details solely to respond to your GamePath inquiry.
         </p>
         <button
           type="submit"

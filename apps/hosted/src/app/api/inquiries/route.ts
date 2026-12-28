@@ -4,6 +4,7 @@ import {
   createInquiryReference,
   validateInquiryPayload,
 } from "@/lib/inquiries";
+import { sendInquiryEmail } from "@/lib/inquiry-email";
 
 const MAX_BODY_BYTES = 16_384;
 
@@ -68,11 +69,13 @@ export async function POST(request: Request) {
   }
 
   if (result.spam) {
-    // Silent acceptance for honeypot hits so bots do not get feedback
+    const spamId = createInquiryReference(result.data.kind);
     return NextResponse.json(
       {
         ok: true,
-        inquiryId: createInquiryReference(result.data.kind),
+        id: spamId,
+        inquiryId: spamId,
+        delivered: false,
         message: "Thank you. Your inquiry has been received.",
       },
       { status: 202 },
@@ -80,28 +83,40 @@ export async function POST(request: Request) {
   }
 
   const inquiryId = createInquiryReference(result.data.kind);
+  const emailResult = await sendInquiryEmail({ inquiryId, data: result.data });
 
-  // M1 preview sink: log non-PII operational metadata only (never log name, email, or message body)
+  if (emailResult.configured && !emailResult.delivered) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "We could not deliver your request right now. Please try again in a moment.",
+      },
+      { status: 502 },
+    );
+  }
+
+  // Non-PII operational log only
   console.info(
     JSON.stringify({
-      event: "m1_inquiry_recorded",
+      event: "inquiry_recorded",
       inquiryId,
       kind: result.data.kind,
       role: result.data.role,
       receivedAt: new Date().toISOString(),
-      externalDelivery: false,
+      delivered: emailResult.delivered,
     }),
   );
 
   return NextResponse.json(
     {
       ok: true,
+      id: inquiryId,
       inquiryId,
-      message:
-        result.data.kind === "demo"
-          ? "Your demo request has been validated and recorded in this M1 preview environment. No external email was sent."
-          : "Your message has been validated and recorded in this M1 preview environment. No external email was sent.",
+      delivered: emailResult.delivered,
+      message: emailResult.delivered
+        ? "Your request has been received and our team has been notified."
+        : "Your request was validated locally (email delivery is not configured in this environment).",
     },
-    { status: 201 },
+    { status: 200 },
   );
 }
