@@ -31,12 +31,12 @@ export default function RequestDemoPage() {
             controlled pilots. All demos run on synthetic data.
           </p>
 
-          {/* Bright Team Huddle Photo */}
+          {/* Volleyball Action Photo */}
           <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-lg">
             <img
-              src="/images/volleyball-team-huddle.jpg"
-              alt="Collegiate volleyball team celebrating in a bright gymnasium huddle"
-              className="h-48 w-full object-cover"
+              src="/images/hero-volleyball-action.jpg?v=20261228"
+              alt="Two collegiate volleyball players, #4 and #11, jumping together at the net to block a volleyball"
+              className="aspect-video h-auto w-full object-cover"
             />
           </div>
 

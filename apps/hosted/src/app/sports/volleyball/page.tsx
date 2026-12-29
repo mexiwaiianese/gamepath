@@ -15,15 +15,14 @@ export const metadata = buildPageMetadata({
 export default function VolleyballPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      {/* Bright Photo Banner with Light Bottom-Only Scrim */}
+      {/* Uncropped Photo Banner with Heading Below */}
       <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 shadow-xl">
         <img
           src="/images/court-serve-receive.jpg"
-          alt="Collegiate volleyball team set in serve-receive formation on a bright hardwood court"
-          className="h-72 w-full object-cover object-center sm:h-96"
+          alt="Six volleyball players in a serve-receive formation facing the net on a hardwood court"
+          className="aspect-video h-auto w-full object-cover"
         />
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+        <div className="bg-slate-950 p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-slate-950/80 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-widest text-sky-300 backdrop-blur">
               Initial Sport — Volleyball

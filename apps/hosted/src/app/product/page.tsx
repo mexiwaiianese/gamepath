@@ -49,7 +49,7 @@ export default function ProductPage() {
             <img
               src="/images/volleyball-setter-action.jpg"
               alt="Collegiate volleyball setter jumping to deliver a clean overhead set in a bright gymnasium"
-              className="h-auto w-full object-cover"
+              className="aspect-video h-auto w-full object-cover"
             />
           </div>
         </div>

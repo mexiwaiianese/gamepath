@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ClipboardCheck, Repeat, Target } from "lucide-react";
+import { RotationSideOutChart } from "@/components/visuals";
 import { StatusBadge } from "@/components/status-badge";
 import { buildPageMetadata } from "@/lib/site-config";
 
@@ -37,13 +38,29 @@ export default function ForCoachesPage() {
         <div className="lg:col-span-7">
           <div className="overflow-hidden rounded-2xl border border-slate-800">
             <img
-              src="/images/coach-sideline.jpg"
-              alt="Volleyball coach tracking match play from the sideline with a tablet"
-              className="h-auto w-full object-cover"
+              src="/images/hero-volleyball-action.jpg?v=20261228"
+              alt="Two collegiate volleyball players, #4 and #11, jumping together at the net to block a volleyball"
+              className="aspect-video h-auto w-full object-cover"
             />
           </div>
         </div>
       </div>
+
+      <section className="mt-10 grid items-center gap-8 lg:grid-cols-2">
+        <div className="space-y-3">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400">
+            Rotation Diagnostics
+          </p>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-50">
+            Find the rotation that needs attention.
+          </h2>
+          <p className="text-base text-slate-300">
+            In this synthetic match, Rotation 3 side-outs on 41% of rallies (9/22), compared with
+            55% to 68% in the other rotations.
+          </p>
+        </div>
+        <RotationSideOutChart />
+      </section>
 
       <div className="mt-10 grid gap-6 md:grid-cols-3">
         {[

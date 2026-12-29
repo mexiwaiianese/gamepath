@@ -37,9 +37,9 @@ export default function ForSchoolsPage() {
         <div className="lg:col-span-7">
           <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-xl">
             <img
-              src="/images/volleyball-team-huddle.jpg"
-              alt="Collegiate volleyball teammates celebrating together in a bright school gym"
-              className="h-auto w-full object-cover"
+              src="/images/volleyball-setter-action.jpg"
+              alt="Collegiate volleyball setter jumping to deliver a clean overhead set in a bright gymnasium"
+              className="aspect-video h-auto w-full object-cover"
             />
           </div>
         </div>

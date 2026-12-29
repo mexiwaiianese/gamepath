@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ChevronDown, FileCheck2, Lock, ServerOff, Shield } from "lucide-react";
-import { LocalFirstFlowGraphic } from "@/components/visuals";
 import { buildPageMetadata } from "@/lib/site-config";
 
 export const metadata = buildPageMetadata({
@@ -29,16 +28,12 @@ export default function PrivacySecurityPage() {
         <div className="lg:col-span-6">
           <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-xl">
             <img
-              src="/images/coach-sideline.jpg"
-              alt="Volleyball coach monitoring play from the sideline with a local tablet"
-              className="h-56 w-full object-cover sm:h-64"
+              src="/images/volleyball-team-huddle.jpg?v=20261228"
+              alt="Five smiling collegiate men's volleyball players posing together in front of the net after a match"
+              className="aspect-video h-auto w-full object-cover"
             />
           </div>
         </div>
-      </div>
-
-      <div className="mt-8">
-        <LocalFirstFlowGraphic />
       </div>
 
       {/* 4 Crisp Pillars */}
