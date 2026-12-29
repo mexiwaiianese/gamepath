@@ -29,7 +29,7 @@ export default function ContactPage() {
 
           <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-lg">
             <img
-              src="/images/coach-sideline.jpg"
+              src="/images/coach-sideline.jpg?v=20261228"
               alt="Volleyball coach watching a match from the sideline with a tablet"
               className="h-52 w-full object-cover"
             />

@@ -49,8 +49,8 @@ export default function HowItWorksPage() {
             body: "Pair via one-time code, preview exact fields, and sync outbound over HTTPS (default OFF).",
           },
           {
-            img: "/images/coach-sideline.jpg",
-            alt: "Volleyball coach reviewing play on a sideline tablet",
+            img: "/images/hero-volleyball-action.jpg?v=20261228",
+            alt: "Two collegiate volleyball players jumping together at the net to block a volleyball",
             status: "Pilot" as const,
             title: "3. Portal & Tagging",
             body: "Role-scoped coach reports plus a separate encrypted queue for explicitly authorized video clips.",
@@ -60,7 +60,7 @@ export default function HowItWorksPage() {
             key={step.title}
             className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70"
           >
-            <img src={step.img} alt={step.alt} className="h-44 w-full object-cover" />
+            <img src={step.img} alt={step.alt} className="aspect-video w-full object-cover object-top" />
             <div className="p-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold text-slate-100">{step.title}</h2>

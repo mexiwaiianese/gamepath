@@ -17,7 +17,7 @@ export default function SignupPage() {
       <div className="grid overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/75 md:grid-cols-12">
         <div className="md:col-span-6">
           <img
-            src="/images/volleyball-team-huddle.jpg"
+            src="/images/volleyball-team-huddle.jpg?v=20261228"
             alt="Collegiate volleyball team celebrating in a bright gymnasium huddle"
             className="h-full min-h-[240px] w-full object-cover"
           />

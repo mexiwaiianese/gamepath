@@ -34,7 +34,7 @@ export default function RequestDemoPage() {
           {/* Bright Team Huddle Photo */}
           <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-lg">
             <img
-              src="/images/volleyball-team-huddle.jpg"
+              src="/images/volleyball-team-huddle.jpg?v=20261228"
               alt="Collegiate volleyball team celebrating in a bright gymnasium huddle"
               className="h-48 w-full object-cover"
             />
