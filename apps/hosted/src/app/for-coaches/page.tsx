@@ -38,9 +38,9 @@ export default function ForCoachesPage() {
         <div className="lg:col-span-7">
           <div className="overflow-hidden rounded-2xl border border-slate-800">
             <img
-              src="/images/coach-sideline.jpg?v=20261228"
-              alt="Volleyball coach tracking match play from the sideline with a tablet"
-              className="h-auto w-full object-cover"
+              src="/images/hero-volleyball-action.jpg?v=20261228"
+              alt="Two collegiate volleyball players, #4 and #11, jumping together at the net to block a volleyball"
+              className="aspect-video h-auto w-full object-cover"
             />
           </div>
         </div>

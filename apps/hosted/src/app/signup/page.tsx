@@ -15,11 +15,11 @@ export default function SignupPage() {
   return (
     <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
       <div className="grid overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/75 md:grid-cols-12">
-        <div className="md:col-span-6">
+        <div className="flex items-center md:col-span-6">
           <img
-            src="/images/volleyball-team-huddle.jpg?v=20261228"
-            alt="Collegiate volleyball team celebrating in a bright gymnasium huddle"
-            className="h-full min-h-[240px] w-full object-cover"
+            src="/images/volleyball-setter-action.jpg"
+            alt="Collegiate volleyball setter jumping to deliver a clean overhead set in a bright gymnasium"
+            className="aspect-video h-auto w-full object-cover"
           />
         </div>
         <div className="flex flex-col justify-center p-8 md:col-span-6">

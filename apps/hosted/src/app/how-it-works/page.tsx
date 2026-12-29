@@ -49,8 +49,8 @@ export default function HowItWorksPage() {
             body: "Pair via one-time code, preview exact fields, and sync outbound over HTTPS (default OFF).",
           },
           {
-            img: "/images/hero-volleyball-action.jpg?v=20261228",
-            alt: "Two collegiate volleyball players jumping together at the net to block a volleyball",
+            img: "/images/coach-sideline.jpg?v=20261228",
+            alt: "Volleyball coach with a tablet watching a men's team prepare a forearm pass to receive a serve",
             status: "Pilot" as const,
             title: "3. Portal & Tagging",
             body: "Role-scoped coach reports plus a separate encrypted queue for explicitly authorized video clips.",

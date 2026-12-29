@@ -41,9 +41,9 @@ export default function ForAthletesPage() {
         <div className="lg:col-span-7">
           <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-xl">
             <img
-              src="/images/volleyball-setter-action.jpg"
-              alt="Collegiate volleyball setter delivering a high overhead set in a bright gymnasium"
-              className="h-auto w-full object-cover"
+              src="/images/court-serve-receive.jpg"
+              alt="Six volleyball players in a serve-receive formation facing the net on a hardwood court"
+              className="aspect-video h-auto w-full object-cover"
             />
           </div>
         </div>

@@ -30,7 +30,7 @@ export default function PrivacySecurityPage() {
             <img
               src="/images/volleyball-team-huddle.jpg?v=20261228"
               alt="Five smiling collegiate men's volleyball players posing together in front of the net after a match"
-              className="h-auto w-full object-cover"
+              className="aspect-video h-auto w-full object-cover"
             />
           </div>
         </div>
