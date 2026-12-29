@@ -57,7 +57,7 @@ export default function HomePage() {
               <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 shadow-2xl shadow-sky-950/40">
                 <img
                   src="/images/hero-volleyball-action.jpg"
-                  alt="Collegiate volleyball attacker rising above the net to strike"
+                  alt="Two collegiate volleyball players jumping together at the net to block a volleyball"
                   className="h-auto w-full object-cover"
                 />
                 <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-xs backdrop-blur">
@@ -238,7 +238,7 @@ export default function HomePage() {
             <div className="overflow-hidden rounded-2xl border border-slate-700/80 shadow-xl">
               <img
                 src="/images/coach-sideline.jpg"
-                alt="Volleyball coach watching live rally from the sideline with a tablet"
+                alt="Volleyball coach with a tablet watching a men's team prepare a forearm pass to receive a serve"
                 className="h-auto w-full object-cover"
               />
             </div>
@@ -250,7 +250,7 @@ export default function HomePage() {
           <div className="md:col-span-5">
             <img
               src="/images/volleyball-team-huddle.jpg"
-              alt="Collegiate volleyball teammates celebrating together in a bright gymnasium huddle"
+              alt="Five smiling collegiate men's volleyball players posing together in front of the net after a match"
               className="h-full w-full object-cover"
             />
           </div>
